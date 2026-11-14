@@ -194,7 +194,7 @@ VICTORY:
         LD      HL,0
         LD      (WAITC),HL
         CALL    DISP_ON
-        CALL    SONG_START
+        CALL    SONG_START_WIN
 VIC_LOOP:
         CALL    WAITVB
         CALL    SONG_UPDATE

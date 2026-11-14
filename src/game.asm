@@ -962,8 +962,13 @@ MLINE:
         LD      HL,(MSUF)
         JP      PRINT
 
-; ---- title-screen song (player in song.asm, module SG) ----
-SONG_START:
+; ---- tunes (player in song.asm, module SG): the title tune loops, the win tune plays once ----
+SONG_START:                             ; title tune
+        LD      HL,SG.TITLE
+        JR      SONG_GO
+SONG_START_WIN:                         ; win tune
+        LD      HL,SG.WIN
+SONG_GO:
         CALL    SG.START
         XOR     A
         LD      (SONGDIV),A
@@ -976,6 +981,9 @@ SONG_STOP:
         JP      SOUND_INIT              ; silence and restore the mixer for the game's sound effects
 SONG_UPDATE:
         LD      A,(SONGON)
+        OR      A
+        RET     Z
+        LD      A,(SG.PLAYING)          ; the win tune ends by itself
         OR      A
         RET     Z
         LD      A,(HZLIM)

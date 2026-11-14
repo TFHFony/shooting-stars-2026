@@ -1,0 +1,12 @@
+# Builds ../WinSongs.rom (16 KB test ROM with 4 versions of the win tune)
+import subprocess, sys, os
+here=os.path.dirname(os.path.abspath(__file__)); root=os.path.abspath(os.path.join(here,'..'))
+os.chdir(here)
+subprocess.check_call([sys.executable,'make_win.py'])
+subprocess.check_call([sys.executable,'gen_player.py'])
+r=subprocess.run([os.path.join(root,'sjasmplus.exe'),'win.asm','--raw=win.bin','--lst=win.lst','--sym=win.sym'])
+if r.returncode: sys.exit('BUILD FAILED')
+d=open('win.bin','rb').read()
+assert len(d)==16384,len(d)
+open(os.path.join(root,'WinSongs.rom'),'wb').write(d)
+print('Built WinSongs.rom',len(d),'bytes; used',len(d.rstrip(b'\xff')))

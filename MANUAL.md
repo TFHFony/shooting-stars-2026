@@ -91,7 +91,7 @@ And a look at every level:
 
 ## You win!
 
-Complete level 12 and you get a special end screen with a spacecraft, a pile of caught stars and the title tune.
+Complete level 12 and you get a special end screen with a spacecraft, a pile of caught stars and a victory tune.
 Press fire to return to the title screen.
 
 ![Win screen](docs/win.png)

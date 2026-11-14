@@ -42,3 +42,15 @@ __pycache__/
 /.claude/stars-tools/test_song_star.tcl
 /.claude/stars-tools/test_song_stop.tcl
 !/.claude/stars-tools/test2.tcl
+
+# win tune test run output
+/WinSongs.rom
+/winsong/*.log
+/winsong/*.png
+/winsong/*.bin
+/winsong/*.lst
+/winsong/*.sym
+/winsong/ntsc/
+/winsong/omsx.*
+/winsong/player.inc
+/.claude/stars-tools/patch_*.py

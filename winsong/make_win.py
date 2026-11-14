@@ -1,0 +1,98 @@
+# Writes winsong/songs.inc (4 versions of a win tune) and winsong/chords.inc (chord table for the fast arpeggio).
+# Song format (same replay routine as the title tune): first byte = frames per row, then rows of 4 bytes:
+#   lead, arp, bass, drums ; arp byte >= $80 = fast arpeggio on chord (byte & $7F) ; $FD ends the tune.
+# Notes are numbered n = midi - 32 (n = 1 is A1).
+import os
+HERE=os.path.dirname(os.path.abspath(__file__))
+N={'C':0,'D':2,'E':4,'F':5,'G':7,'A':9,'B':11}
+def midi(s):
+    n=N[s[0]]; i=1
+    if s[i]=='#': n+=1; i+=1
+    return 12*(int(s[i:])+1)+n
+def nn(s): return midi(s)-32
+# chord name -> (bass root midi, 3 arpeggio notes as midi)
+CH={'A':(45,[69,73,76]),'E':(40,[68,71,76]),'F#m':(42,[66,69,73]),'D':(38,[66,69,74]),'B':(47,[71,75,78]),
+    'Am':(45,[69,72,76]),'G':(43,[67,71,74]),'F':(41,[65,69,72]),'C#m':(44,[68,73,76]),'Bm':(47,[71,74,78])}
+IDS=list(CH.keys())
+STD={0:1,2:3,4:2,6:3,8:1,10:3,12:2,14:3}
+FILL={0:1,2:3,4:2,6:3,8:1,10:3,12:2,13:2,14:2,15:2}
+ROLL={0:1,2:3,4:2,6:3,8:2,9:3,10:2,11:3,12:2,13:2,14:2,15:2}
+HATS={r:(1 if r%8==0 else 2 if r%8==4 else 3) for r in range(16)}      # busy pattern: hat on every row
+class Song:
+    def __init__(self,frames): self.frames=frames; self.rows=[]
+    def bar(self,ch,lead=(),drums=STD,arp=True,bass='pump'):
+        L=[0]*16; A=[0]*16; B=[0]*16; D=[0]*16
+        root,tones=CH[ch]
+        for r,s in lead: L[r]=nn(s)
+        if arp: A[0]=0x80+IDS.index(ch)
+        for r,d in drums.items(): D[r]=d
+        if bass=='pump':
+            for r in range(0,16,2): B[r]=root-32+(12 if r%4==2 else 0)
+        elif bass=='drive':
+            for r in range(16): B[r]=root-32+(12 if r%2 else 0)
+        elif bass=='long':
+            B[0]=root-32; B[8]=root-32+12
+        for r in range(16): self.rows.append((L[r],A[r],B[r],D[r]))
+    def out(self,name):
+        o=['%s:'%name,'        DB %d'%self.frames]
+        for L,A,B,D in self.rows: o.append('        DB %d,%d,%d,%d'%(L,A,B,D))
+        o.append('        DB 0FDH')
+        return '\n'.join(o)
+
+# ---- version 1: FANFARE -- A major, bright rising hook, fast arpeggio all through, 5 frames per row
+s1=Song(5)
+s1.bar('A',[(0,'A5'),(2,'C#6'),(4,'E6'),(6,'A6'),(8,'E6'),(10,'C#6'),(12,'E6'),(14,'A6')])
+s1.bar('A',[(0,'B6'),(2,'A6'),(4,'G#6'),(6,'E6'),(8,'A6'),(12,'A6')])
+s1.bar('E',[(0,'G#5'),(2,'B5'),(4,'E6'),(6,'G#6'),(8,'B6'),(12,'G#6'),(14,'E6')])
+s1.bar('E',[(0,'D6'),(2,'E6'),(4,'D6'),(6,'B5'),(8,'G#5'),(12,'B5')])
+s1.bar('F#m',[(0,'F#5'),(2,'A5'),(4,'C#6'),(6,'F#6'),(8,'A6'),(12,'F#6'),(14,'C#6')])
+s1.bar('D',[(0,'D6'),(2,'F#6'),(4,'A6'),(6,'F#6'),(8,'D6'),(12,'A5')])
+s1.bar('E',[(0,'E6'),(2,'G#6'),(4,'B6'),(6,'G#6'),(8,'E6'),(10,'D6'),(12,'B5'),(14,'G#5')],FILL)
+s1.bar('A',[(0,'A6'),(4,'E6'),(6,'A6'),(8,'C#7' if False else 'A6'),(12,'A6')],ROLL)
+s1.bar('A',[(0,'A6')],{0:1,8:2},arp=True,bass='long')
+
+# ---- version 2: INTRO STYLE -- the title-tune hook in A minor, then it breaks through into A major
+s2=Song(5)
+s2.bar('Am',[(0,'A5'),(4,'A5'),(6,'C6'),(8,'E6'),(12,'D6'),(14,'C6')])
+s2.bar('G',[(0,'B5'),(4,'B5'),(6,'D6'),(8,'B5'),(12,'G5')])
+s2.bar('F',[(0,'A5'),(4,'A5'),(6,'C6'),(8,'A5'),(12,'G5'),(14,'F5')])
+s2.bar('E',[(0,'E5'),(4,'G#5'),(8,'B5'),(12,'D6'),(14,'B5')],FILL)
+s2.bar('A',[(0,'A5'),(2,'C#6'),(4,'E6'),(6,'A6'),(8,'E6'),(12,'C#6')])
+s2.bar('D',[(0,'D6'),(2,'F#6'),(4,'A6'),(8,'F#6'),(12,'D6')])
+s2.bar('E',[(0,'E6'),(4,'G#6'),(8,'B6'),(12,'E6')],ROLL)
+s2.bar('A',[(0,'A6'),(8,'E6'),(12,'A6')],FILL)
+s2.bar('A',[(0,'A6')],{0:1,8:2},bass='long')
+
+# ---- version 3: QUICK AND SPARKLY -- 4 frames per row, running scale lines, driving bass, hats on every row
+s3=Song(4)
+def run(ch,notes,drums): s3.bar(ch,[(2*i,x) for i,x in enumerate(notes)],drums,bass='drive')
+run('A',['A5','B5','C#6','D6','E6','F#6','G#6','A6'],HATS)
+run('E',['G#5','B5','E6','G#6','B6','G#6','E6','B5'],HATS)
+run('F#m',['F#5','A5','C#6','F#6','A6','F#6','C#6','A5'],HATS)
+run('E',['G#5','A5','B5','C#6','D6','E6','F#6','G#6'],HATS)
+run('D',['D6','F#6','A6','F#6','D6','A5','D6','F#6'],HATS)
+run('A',['A5','C#6','E6','A6','C#6','E6','A6','E6'],HATS)
+run('E',['E6','G#6','B6','G#6','E6','D6','B5','G#5'],ROLL)
+s3.bar('A',[(0,'A6'),(4,'E6'),(6,'A6'),(10,'A6'),(12,'A6')],FILL,bass='drive')
+s3.bar('A',[(0,'A6')],{0:1,8:2},bass='long')
+
+# ---- version 4: EPIC -- slower (6 frames per row), long held notes, big finish with a drum roll
+s4=Song(6)
+s4.bar('A',[(0,'E6'),(8,'A6')],bass='long')
+s4.bar('E',[(0,'G#6'),(8,'B6')],bass='long')
+s4.bar('F#m',[(0,'A6'),(8,'F#6')],bass='long')
+s4.bar('D',[(0,'F#6'),(8,'A6')],bass='long')
+s4.bar('A',[(0,'C#7' if False else 'A6'),(4,'G#6'),(8,'E6'),(12,'C#6')])
+s4.bar('E',[(0,'B5'),(4,'G#5'),(8,'B5'),(12,'E6')],FILL)
+s4.bar('D',[(0,'D6'),(4,'F#6'),(8,'A6'),(12,'B6')])
+s4.bar('E',[(0,'B6'),(2,'G#6'),(4,'E6'),(6,'G#6'),(8,'B6'),(10,'E6'),(12,'G#6'),(14,'B6')],ROLL)
+s4.bar('A',[(0,'A6')],{0:1,2:2,4:1,6:2,8:1,10:2,12:2,13:2,14:2,15:2},bass='long')
+
+with open(os.path.join(HERE,'songs.inc'),'w') as f:
+    f.write('; generated by make_win.py\n')
+    for i,s in enumerate((s1,s2,s3,s4),1): f.write(s.out('SONG%d'%i)+'\n')
+    f.write('SONGTAB: DW SONG1,SONG2,SONG3,SONG4\n')
+with open(os.path.join(HERE,'chords.inc'),'w') as f:
+    f.write('CHORDS:\n')
+    for name in IDS: f.write('        DB %s ; %s\n'%(','.join(str(m-32) for m in CH[name][1]),name))
+for i,s in enumerate((s1,s2,s3,s4),1): print('song',i,len(s.rows)//16,'bars,',s.frames,'frames/row,',round(len(s.rows)*s.frames/50,1),'s at 50 Hz,',len(s.rows)*4+2,'bytes')
