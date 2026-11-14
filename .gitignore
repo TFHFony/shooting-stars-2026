@@ -54,3 +54,13 @@ __pycache__/
 /winsong/omsx.*
 /winsong/player.inc
 /.claude/stars-tools/patch_*.py
+/IntroSongs.rom
+/introsong/*.log
+/introsong/*.png
+/introsong/*.bin
+/introsong/*.lst
+/introsong/*.sym
+/introsong/omsx.*
+/introsong/player.inc
+/introsong/intro.asm
+/introsong/chords.inc

@@ -6,8 +6,8 @@
 #   * a per-tune speed (first byte of a tune = frames per row, the player takes the address of that byte)
 #   * an end marker ($FD) that silences the player and clears SG.PLAYING
 #
-# `python make_song.py` writes src/song.asm: player + title tune (starsong/song.inc) + win tune (version 2 of
-# winsong/songs.inc). winsong/gen_player.py uses player_module() for the 4-version test ROM.
+# `python make_song.py` writes src/song.asm: player + title tune (version 1 of introsong/songs.inc) + win tune
+# (version 2 of winsong/songs.inc). winsong/gen_player.py uses player_module() for the 4-version test ROM.
 import os,re
 HERE=os.path.dirname(os.path.abspath(__file__)); ROOT=os.path.abspath(os.path.join(HERE,'..','..')); SRC=os.path.join(ROOT,'src')
 FR=1789773
@@ -261,12 +261,17 @@ def win_tune(which=2):
     b=s.index(nxt) if nxt in s else s.index('SONGTAB')
     return s[a:b].replace('SONG%d:'%which,'WIN:',1)
 
+def intro_tune(which=1):
+    s=open(os.path.join(ROOT,'introsong','songs.inc')).read()
+    a=s.index('INTRO%d:'%which)
+    nxt='INTRO%d:'%(which+1)
+    b=s.index(nxt) if nxt in s else s.index('SONGTAB')
+    return s[a:b].replace('INTRO%d'%which,'TITLE')       # label and the loop address
+
 if __name__=='__main__':
-    song=open(os.path.join(ROOT,'starsong','song.inc')).read()
-    assert song.startswith('SONG:')
-    title='TITLE:\n        DB 5                    ; frames per row\n'+song          # includes the NOTES table
     chords=open(os.path.join(ROOT,'winsong','chords.inc')).read()
-    extra=title+'\n'+chords+'\n; win tune (version 2, "intro style")\n'+win_tune(2)
+    extra=('; title tune (version 1 of introsong/: the original "Star Run" with a fast arpeggio, loops forever)\n'
+           +intro_tune(1)+'\n'+notes_text()+'\n'+chords+'\n; win tune (version 2 of winsong/, "intro style")\n'+win_tune(2))
     out=player_module(extra)
     open(os.path.join(SRC,'song.asm'),'w').write(out)
     print('song.asm written',len(out),'chars')
