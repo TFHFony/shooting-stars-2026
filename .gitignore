@@ -1,0 +1,44 @@
+# old material from earlier versions of the game (large, not needed to build)
+/Old/
+/Sterren/
+/WORK/
+/Nieuwe map/
+/iloveimg-compressed/
+*.dsk
+/starsong.zip
+
+# tools that are downloaded separately
+/sjasmplus.exe
+
+# build output and stale builds
+/src/code.bin
+/src/main.lst
+/src/main.sym
+/WinScherm.rom
+/Overzicht-*.png
+
+# test and work files of the helper scripts
+/.claude/stars-tools/shots/
+/.claude/stars-tools/old_shots/
+/.claude/stars-tools/*.log
+/.claude/stars-tools/*.pkl
+/.claude/stars-tools/*.png
+/.claude/stars-tools/omsx.*
+/.claude/stars-tools/__pycache__/
+/.claude/settings.local.json
+__pycache__/
+
+# one-off experiments and generated test variants
+/.claude/stars-tools/patch_pace.py
+/.claude/stars-tools/presents_try.py
+/.claude/stars-tools/fony_try.py
+/.claude/stars-tools/lz.py
+/.claude/stars-tools/boot_time*.tcl
+/.claude/stars-tools/dbg1.tcl
+/.claude/stars-tools/t[0-9].tcl
+/.claude/stars-tools/pace_*_*.tcl
+/.claude/stars-tools/test[0-9]*.tcl
+/.claude/stars-tools/test_song_game.tcl
+/.claude/stars-tools/test_song_star.tcl
+/.claude/stars-tools/test_song_stop.tcl
+!/.claude/stars-tools/test2.tcl

@@ -1,0 +1,992 @@
+; ============================================================
+; game.asm -- input, cart, falling objects, HUD, level flow
+; ============================================================
+
+; ---- random: xorshift16, A = H ----
+RAND8:
+        LD      HL,(V_RND)
+        LD      A,H
+        RRA
+        LD      A,L
+        RRA
+        XOR     H
+        LD      H,A
+        LD      A,L
+        RRA
+        LD      A,H
+        RRA
+        XOR     L
+        LD      L,A
+        XOR     H
+        LD      H,A
+        LD      (V_RND),HL
+        RET
+
+; RANDRANGE: A = n (1..255) -> A = random 0..n-1
+RANDRANGE:
+        LD      C,A
+        CALL    RAND8
+        LD      HL,0
+        LD      E,C
+        LD      D,0
+        LD      B,8
+RR1:    ADD     HL,HL
+        RLCA
+        JR      NC,RR2
+        ADD     HL,DE
+RR2:    DJNZ    RR1
+        LD      A,H
+        RET
+
+; ---- frame sync: let the BIOS interrupt run, then work with DI ----
+WAITVB:
+        EI
+        HALT
+        DI
+        RET
+
+; ---- input ----
+; READ_FIRE: A <> 0 when space / fire pressed
+READ_FIRE:
+        XOR     A
+        CALL    GTTRIG
+        PUSH    AF
+        LD      A,1
+        CALL    GTTRIG
+        POP     BC
+        DI
+        OR      B
+        RET
+
+; READ_DIR: DIRV = 0 none, 1 left, 2 right (cursors + joystick 1)
+READ_DIR:
+        XOR     A
+        CALL    GTSTCK
+        CALL    DIR_CLASS
+        PUSH    AF
+        LD      A,1
+        CALL    GTSTCK
+        CALL    DIR_CLASS
+        POP     BC
+        DI
+        OR      B
+        CP      3
+        JR      NZ,RD1
+        XOR     A
+RD1:    LD      (DIRV),A
+        RET
+DIR_CLASS:
+        LD      E,A
+        LD      D,0
+        LD      HL,DIRTAB
+        ADD     HL,DE
+        LD      A,(HL)
+        RET
+DIRTAB: DB      0,0,2,2,2,0,1,1,1
+
+; ---- cart ----
+MOVE_CART:
+        LD      A,(LV_ICE)
+        OR      A
+        JR      NZ,MC_ICE
+        ; direct control: V_CS pixels / frame
+        LD      HL,0
+        LD      A,(DIRV)
+        CP      1
+        JR      NZ,MC_D1
+        LD      HL,(V_NCS)
+        JR      MC_SETV
+MC_D1:  CP      2
+        JR      NZ,MC_SETV
+        LD      HL,(V_CS)
+MC_SETV:
+        LD      (CVXL),HL
+        JR      MC_POS
+MC_ICE:
+        LD      HL,(CVXL)
+        LD      A,(DIRV)
+        CP      1
+        JR      Z,MC_ILEFT
+        CP      2
+        JR      Z,MC_IRIGHT
+        ; friction
+        BIT     7,H
+        JR      NZ,MC_FNEG
+        LD      DE,(V_FR)
+        OR      A
+        SBC     HL,DE
+        JR      NC,MC_IST
+        LD      HL,0
+        JR      MC_IST
+MC_FNEG:
+        LD      DE,(V_FR)
+        ADD     HL,DE
+        BIT     7,H
+        JR      NZ,MC_IST
+        LD      HL,0
+        JR      MC_IST
+MC_ILEFT:
+        LD      DE,(V_ACC)
+        OR      A
+        SBC     HL,DE
+        LD      DE,(V_NMAX)
+        CALL    SCMP
+        JR      NC,MC_IST               ; HL >= -max
+        LD      HL,(V_NMAX)
+        JR      MC_IST
+MC_IRIGHT:
+        LD      DE,(V_ACC)
+        ADD     HL,DE
+        LD      DE,(V_MAX)
+        CALL    SCMP
+        JR      C,MC_IST                ; HL < max
+        LD      HL,(V_MAX)
+MC_IST: LD      (CVXL),HL
+MC_POS:
+        LD      HL,(CXL)
+        LD      DE,(CVXL)
+        ADD     HL,DE
+        BIT     7,D
+        JR      NZ,MC_NEGV
+        JR      C,MC_RIGHT              ; wrapped past 65535
+        LD      A,H
+        CP      241
+        JR      C,MC_STORE
+MC_RIGHT:
+        LD      HL,$F000
+        LD      DE,0
+        LD      (CVXL),DE
+        JR      MC_STORE
+MC_NEGV:
+        JR      C,MC_STORE              ; carry = result still >= 0
+        LD      HL,0
+        LD      DE,0
+        LD      (CVXL),DE
+MC_STORE:
+        LD      (CXL),HL
+        RET
+
+; SCMP: signed 16-bit compare, carry set if HL < DE (HL, DE kept)
+SCMP:
+        PUSH    HL
+        PUSH    DE
+        LD      A,H
+        XOR     $80
+        LD      H,A
+        LD      A,D
+        XOR     $80
+        LD      D,A
+        OR      A
+        SBC     HL,DE
+        POP     DE
+        POP     HL
+        RET
+
+; cart sprites into the shadow table
+CART_SPRITES:
+        LD      A,(CXH)
+        LD      B,A
+        LD      HL,SPRSH
+        LD      (HL),CARTY-1
+        INC     HL
+        LD      (HL),B
+        INC     HL
+        LD      (HL),8
+        INC     HL
+        LD      (HL),0
+        INC     HL
+        LD      (HL),CARTY-1
+        INC     HL
+        LD      (HL),B
+        INC     HL
+        LD      (HL),12
+        INC     HL
+        LD      (HL),0
+        RET
+
+; ---- falling objects ----
+; object (16 bytes): +0 active, +1 x0, +2 y frac, +3 y, +4 phase lo, +5 phase hi,
+;                    +6 colour, +7 shape, +8 morph timer, +9 current x
+CLEAR_OBJS:
+        LD      HL,OBJ
+        LD      DE,OBJ+1
+        LD      BC,63
+        LD      (HL),0
+        LDIR
+        RET
+
+; SPAWN_OBJ: create a new object when a slot below LV_MAXOBJ is free
+SPAWN_OBJ:
+        LD      IX,OBJ
+        LD      A,(LV_MAXOBJ)
+        LD      B,A
+        LD      C,0                     ; slot number
+SO1:    LD      A,(IX+0)
+        OR      A
+        JR      Z,SO_FREE
+        LD      DE,16
+        ADD     IX,DE
+        INC     C
+        DJNZ    SO1
+        RET
+SO_FREE:
+        LD      A,C
+        LD      (TMPK),A
+        LD      (IX+0),1
+        LD      (IX+2),0
+        LD      (IX+3),HUDH
+        LD      (IX+4),0
+        LD      (IX+5),0
+        LD      A,(LV_MORPHP)
+        OR      A
+        JR      Z,SO_M0
+        CALL    RANDRANGE               ; random phase so arrival colour is not predictable
+        INC     A
+SO_M0:  LD      (IX+8),A
+        ; shape / colour
+        LD      (IX+7),0
+        LD      (IX+6),0
+        LD      A,(LV_BOMBP)
+        OR      A
+        JR      Z,SO_STAR
+        LD      C,A
+        CALL    RAND8
+        CP      C
+        JR      NC,SO_STAR
+        LD      (IX+7),1
+        LD      (IX+6),3
+        JR      SO_POS
+SO_STAR:
+        LD      A,(LV_RULE)
+        CP      2
+        JR      Z,SO_R2
+        CP      3
+        JR      NZ,SO_POS
+        CALL    RAND8                   ; rule 3: yellow or red
+        AND     1
+        JR      Z,SO_POS
+        LD      (IX+6),3
+        JR      SO_POS
+SO_R2:  CALL    RAND8                   ; rule 2: good colour 50%, else another
+        LD      B,A
+        LD      A,(LV_GOOD)
+        BIT     0,B
+        JR      NZ,SO_R2B
+        LD      (IX+6),A
+        JR      SO_POS
+SO_R2B: INC     A
+        BIT     1,B
+        JR      Z,SO_R2C
+        INC     A
+SO_R2C: CP      3
+        JR      C,SO_R2D
+        SUB     3
+SO_R2D: LD      (IX+6),A
+SO_POS:
+        ; x0 range: [max(margin,cart-reach) .. min(240-margin,cart+reach)]
+        LD      A,(CXH)
+        LD      L,A
+        LD      H,0
+        LD      A,(LV_REACH)
+        LD      E,A
+        LD      D,0
+        OR      A
+        SBC     HL,DE                   ; cart - reach
+        LD      A,(LV_MARGIN)
+        LD      B,A                     ; B = margin
+        BIT     7,H
+        JR      NZ,SO_LO_M
+        LD      A,L
+        CP      B
+        JR      NC,SO_LO_OK
+SO_LO_M:
+        LD      A,B
+SO_LO_OK:
+        LD      C,A                     ; C = lo
+        LD      A,(CXH)
+        LD      L,A
+        LD      H,0
+        LD      A,(LV_REACH)
+        LD      E,A
+        LD      D,0
+        ADD     HL,DE                   ; cart + reach
+        LD      A,240
+        SUB     B                       ; limit = 240-margin
+        LD      D,A
+        LD      A,H
+        OR      A
+        JR      NZ,SO_HI_L
+        LD      A,L
+        CP      D
+        JR      C,SO_HI_OK
+SO_HI_L:
+        LD      A,D
+SO_HI_OK:                               ; A = hi
+        CP      C
+        JR      NC,SO_RANGE
+        LD      A,C
+SO_RANGE:
+        SUB     C
+        INC     A                       ; n = hi-lo+1
+        JR      NZ,SO_RR
+        DEC     A
+SO_RR:  PUSH    BC
+        CALL    RANDRANGE
+        POP     BC
+        ADD     A,C
+        LD      (IX+1),A
+        LD      (IX+9),A
+        ; colour table of this object's sprite
+        LD      A,(TMPK)
+        ADD     A,2
+        LD      B,(IX+7)
+        LD      C,(IX+6)
+        JP      SETSPRCOL
+
+; UPDATE_OBJS: move, morph, collide and write the sprite shadow
+UPDATE_OBJS:
+        LD      IX,OBJ
+        LD      B,4
+        LD      C,0
+UO_LP:  PUSH    BC
+        LD      A,(IX+0)
+        OR      A
+        JP      Z,UO_HIDE
+        ; y += speed
+        LD      HL,(LV_SPD)
+        LD      E,(IX+2)
+        LD      D,(IX+3)
+        ADD     HL,DE
+        LD      (IX+2),L
+        LD      (IX+3),H
+        ; phase += rate
+        LD      L,(IX+4)
+        LD      H,(IX+5)
+        LD      DE,(LV_RATE)
+        ADD     HL,DE
+        LD      (IX+4),L
+        LD      (IX+5),H
+        ; path value
+        LD      A,(LV_PATH)
+        OR      A
+        JR      Z,UO_P0
+        LD      A,H                     ; phase high byte
+        LD      D,A
+        LD      A,(LV_PATH)
+        CP      1
+        JR      NZ,UO_TRI
+        LD      HL,SINE
+        LD      E,D
+        LD      D,0
+        ADD     HL,DE
+        LD      A,(HL)
+        JR      UO_SH
+UO_TRI: LD      A,D
+        ADD     A,64
+        BIT     7,A
+        JR      Z,UO_T1
+        CPL                             ; 255-q
+UO_T1:  AND     $7F
+        SUB     64
+UO_SH:  LD      B,A
+        LD      A,(LV_SH)
+        OR      A
+        LD      C,A
+        LD      A,B
+        JR      Z,UO_X
+UO_SL:  SRA     A
+        DEC     C
+        JR      NZ,UO_SL
+        JR      UO_X
+UO_P0:  XOR     A
+UO_X:   ADD     A,(IX+1)
+        LD      (IX+9),A
+        ; morph
+        LD      A,(LV_MORPHP)
+        OR      A
+        JR      Z,UO_NOMORPH
+        DEC     (IX+8)
+        JR      NZ,UO_NOMORPH
+        LD      (IX+8),A
+        LD      A,(LV_MMODE)
+        CP      1
+        LD      A,(IX+6)
+        JR      NZ,UO_M2
+        XOR     3
+        JR      UO_MSET
+UO_M2:  INC     A
+        CP      3
+        JR      C,UO_MSET
+        XOR     A
+UO_MSET:
+        LD      (IX+6),A
+        POP     BC
+        PUSH    BC
+        LD      A,C
+        ADD     A,2
+        LD      B,(IX+7)
+        LD      C,(IX+6)
+        CALL    SETSPRCOL
+UO_NOMORPH:
+        ; collision with the cart
+        LD      A,(IX+3)
+        SUB     CARTY-11
+        CP      18
+        JR      NC,UO_NOHIT
+        LD      A,(IX+9)
+        LD      B,A
+        LD      A,(CXH)
+        LD      C,A
+        LD      A,B
+        SUB     C
+        ADD     A,11
+        CP      23
+        JR      NC,UO_NOHIT
+        ; caught: good?
+        LD      A,(IX+7)
+        OR      A
+        JR      NZ,UO_BAD
+        LD      A,(LV_GOOD)
+        CP      (IX+6)
+        JR      NZ,UO_BAD
+        LD      A,(GOT)
+        INC     A
+        LD      (GOT),A
+        LD      A,SFX_CATCH
+        CALL    SFX_PLAY
+        LD      A,1
+        LD      (HUDDIRTY),A
+        JR      UO_KILL
+UO_BAD:
+        LD      A,(TIMELEFT)
+        SUB     5
+        JR      NC,UO_B1
+        XOR     A
+UO_B1:  LD      (TIMELEFT),A
+        LD      A,(IX+7)
+        OR      A
+        LD      A,SFX_BAD
+        JR      Z,UO_BS
+        LD      A,SFX_BOMB
+UO_BS:  CALL    SFX_PLAY
+        LD      A,6
+        LD      (FLASHT),A
+        LD      A,3
+        CALL    SET_BORDER
+        LD      A,1
+        LD      (HUDDIRTY),A
+UO_KILL:
+        LD      (IX+0),0
+        JR      UO_HIDE
+UO_NOHIT:
+        LD      A,(IX+3)
+        CP      206
+        JR      C,UO_SHOW
+        LD      (IX+0),0
+        JR      UO_HIDE
+UO_SHOW:
+        ; sprite attribute: Y, X, pattern, 0
+        POP     BC
+        PUSH    BC
+        LD      A,C
+        ADD     A,2
+        CALL    SHADOW_PTR              ; HL = SPRSH + A*4
+        LD      A,(IX+3)
+        DEC     A
+        LD      (HL),A
+        INC     HL
+        LD      A,(IX+9)
+        LD      (HL),A
+        INC     HL
+        LD      A,(IX+7)
+        ADD     A,A
+        ADD     A,A
+        LD      (HL),A
+        JR      UO_NEXT
+UO_HIDE:
+        POP     BC
+        PUSH    BC
+        LD      A,C
+        ADD     A,2
+        CALL    SHADOW_PTR
+        LD      (HL),HIDEY
+UO_NEXT:
+        POP     BC
+        INC     C
+        LD      DE,16
+        ADD     IX,DE
+        DEC     B
+        JP      NZ,UO_LP
+        RET
+
+SHADOW_PTR:                             ; A = sprite number -> HL = SPRSH + 4*A
+        LD      L,A
+        LD      H,0
+        ADD     HL,HL
+        ADD     HL,HL
+        LD      DE,SPRSH
+        ADD     HL,DE
+        RET
+
+; ---- HUD ----
+HUD_DRAW:
+        LD      A,0
+        LD      (FX),A
+        LD      (FY),A
+        LD      (FC),A
+        LD      (FW),A
+        LD      A,HUDH
+        LD      (FH),A
+        CALL    FILL
+        LD      A,1
+        LD      (TSC),A
+        LD      A,2
+        LD      (TY),A
+        LD      A,1
+        CALL    SETFG
+        LD      A,4
+        LD      (TX),A
+        LD      HL,TXT_TIME
+        CALL    PRINT
+        LD      A,(TIMELEFT)
+        LD      B,A
+        LD      A,5
+        CP      B
+        LD      A,1
+        JR      C,HD_T1
+        LD      A,3                     ; last 5 seconds red
+HD_T1:  CALL    SETFG
+        LD      A,40
+        LD      (TX),A
+        LD      A,(TIMELEFT)
+        CALL    PRINTNUM
+        LD      A,1
+        CALL    SETFG
+        LD      A,92
+        LD      (TX),A
+        LD      HL,TXT_STARS
+        CALL    PRINT
+        LD      A,2
+        CALL    SETFG
+        LD      A,(GOT)
+        CALL    PRINTNUM
+        LD      A,1
+        CALL    SETFG
+        LD      HL,TXT_SLASH
+        CALL    PRINT
+        LD      A,(LV_N)
+        CALL    PRINTNUM
+        LD      A,1
+        CALL    SETFG
+        LD      A,196
+        LD      (TX),A
+        LD      HL,TXT_LIVES
+        CALL    PRINT
+        LD      A,4
+        CALL    SETFG
+        LD      A,(LIVES)
+        ADD     A,'0'
+        LD      HL,NUMBUF
+        LD      (HL),A
+        INC     HL
+        LD      (HL),0
+        LD      HL,NUMBUF
+        JP      PRINT
+TXT_TIME:  DB   "TIME",0
+TXT_STARS: DB   "STARS ",0
+TXT_SLASH: DB   "/",0
+TXT_LIVES: DB   "LIVES ",0
+
+; ---- panel with two centred lines (on top of whatever is on screen) ----
+; HL = line 1, DE = line 2 (may be an empty string)
+PANEL:
+        PUSH    DE
+        PUSH    HL
+        LD      B,8
+        LD      C,78
+        LD      D,240
+        LD      E,52
+        LD      A,1
+        CALL    FILLR
+        LD      B,10
+        LD      C,80
+        LD      D,236
+        LD      E,48
+        LD      A,8
+        CALL    FILLR
+        LD      A,2
+        LD      (TSC),A
+        LD      A,86
+        LD      (TY),A
+        POP     HL
+        LD      A,2
+        CALL    PRINT_CENTER_SH
+        LD      A,1
+        LD      (TSC),A
+        LD      A,112
+        LD      (TY),A
+        POP     HL
+        LD      A,1
+        JP      PRINT_CENTER_SH
+
+; ---- waiting helpers ----
+; WAIT_FRAMES: BC frames (sound keeps running)
+WAIT_FRAMES:
+        PUSH    BC
+        CALL    WAITVB
+        CALL    SOUND_UPDATE
+        POP     BC
+        DEC     BC
+        LD      A,B
+        OR      C
+        JR      NZ,WAIT_FRAMES
+        RET
+
+WAIT_FIRE:
+WF1:    CALL    WAITVB
+        CALL    SONG_UPDATE
+        CALL    SOUND_UPDATE
+        CALL    RAND8
+        CALL    READ_FIRE
+        OR      A
+        JR      NZ,WF1
+WF2:    CALL    WAITVB
+        CALL    SONG_UPDATE
+        CALL    MUSIC_UPDATE
+        CALL    SOUND_UPDATE
+        CALL    RAND8
+        CALL    READ_FIRE
+        OR      A
+        JR      Z,WF2
+        RET
+
+; ---- level data ----
+LOAD_LEVEL:
+        LD      HL,LEVELS
+        LD      A,(LEVEL)
+        OR      A
+        JR      Z,LL2
+        LD      DE,LV_SIZE
+LL1:    ADD     HL,DE
+        DEC     A
+        JR      NZ,LL1
+LL2:    LD      DE,LV
+        LD      BC,LV_SIZE
+        LDIR
+        ; fall through: adjust the per-frame values for the screen frequency
+
+; LEVEL_ADJ: the game was tuned at 60 frames/s. At 50 frames/s every per-frame speed gets x1.2
+; (accelerations x1.44) and every frame-count x1.2, so the game plays at the same real-time pace.
+LEVEL_ADJ:
+        LD      A,(HZLIM)
+        CP      60
+        JR      Z,LA60
+        LD      HL,LEVELS50
+        LD      A,(LEVEL)
+        OR      A
+        JR      Z,LA2
+        LD      DE,6
+LA1:    ADD     HL,DE
+        DEC     A
+        JR      NZ,LA1
+LA2:    LD      E,(HL)
+        INC     HL
+        LD      D,(HL)
+        INC     HL
+        LD      (LV_SPD),DE
+        LD      E,(HL)
+        INC     HL
+        LD      D,(HL)
+        INC     HL
+        LD      (LV_RATE),DE
+        LD      A,(HL)
+        LD      (LV_SINT),A
+        INC     HL
+        LD      A,(HL)
+        LD      (LV_MORPHP),A
+        LD      HL,$0399                ; 3.6 px/frame
+        LD      (V_CS),HL
+        LD      HL,$FC67
+        LD      (V_NCS),HL
+        LD      HL,$0051                ; ice acceleration x1.44
+        LD      (V_ACC),HL
+        LD      HL,$002E                ; ice friction x1.44
+        LD      (V_FR),HL
+        LD      HL,$04CD                ; ice top speed x1.2
+        LD      (V_MAX),HL
+        LD      HL,$FB33
+        LD      (V_NMAX),HL
+        LD      A,19
+        LD      (V_SPR),A
+        RET
+LA60:   LD      HL,$0300
+        LD      (V_CS),HL
+        LD      HL,$FD00
+        LD      (V_NCS),HL
+        LD      HL,$0038
+        LD      (V_ACC),HL
+        LD      HL,$0020
+        LD      (V_FR),HL
+        LD      HL,$0400
+        LD      (V_MAX),HL
+        LD      HL,$FC00
+        LD      (V_NMAX),HL
+        LD      A,16
+        LD      (V_SPR),A
+        RET
+
+; ---- mission screen ----
+MISSION_SCREEN:
+        LD      A,1
+        LD      (STATE),A
+        CALL    DISP_OFF
+        LD      A,(LV_HUE)
+        CALL    SETPAL_GAME
+        CALL    SPR_HIDE_ALL
+        CALL    CLS_BLACK
+        ; frame
+        LD      B,20
+        LD      C,24
+        LD      D,216
+        LD      E,164
+        LD      A,6
+        CALL    FILLR
+        LD      B,22
+        LD      C,26
+        LD      D,212
+        LD      E,160
+        LD      A,8
+        CALL    FILLR
+        ; LEVEL n (scale 2)
+        LD      A,2
+        LD      (TSC),A
+        LD      A,34
+        LD      (TY),A
+        LD      HL,TXT_LEVEL
+        LD      DE,TXT_EMPTY
+        LD      A,(LEVEL)
+        INC     A
+        CALL    MLINE
+        ; CATCH n STARS
+        LD      A,1
+        LD      (TSC),A
+        LD      A,66
+        LD      (TY),A
+        LD      HL,TXT_CATCH
+        LD      DE,TXT_STARS2
+        LD      A,(LV_N)
+        CALL    MLINE
+        ; IN n SECONDS
+        LD      A,78
+        LD      (TY),A
+        LD      HL,TXT_IN
+        LD      DE,TXT_SEC
+        LD      A,(LV_TIME)
+        CALL    MLINE
+        ; rule lines
+        LD      A,102
+        LD      (TY),A
+        LD      HL,(LV_T1)
+        LD      A,5
+        CALL    PRINT_CENTER_SH
+        LD      A,114
+        LD      (TY),A
+        LD      HL,(LV_T2)
+        LD      A,5
+        CALL    PRINT_CENTER_SH
+        ; icons: good (sprite 0) and bad (sprite 1)
+        LD      A,(LV_GOOD)
+        LD      C,A
+        LD      B,0
+        XOR     A
+        CALL    SETSPRCOL
+        LD      A,(LV_BADCOL)
+        CP      255
+        JR      Z,MS_NOBAD
+        LD      C,A
+        LD      A,(LV_BADSH)
+        LD      B,A
+        LD      A,1
+        CALL    SETSPRCOL
+MS_NOBAD:
+        CALL    SPR_INIT_ICONS
+        ; labels
+        LD      A,1
+        LD      (TSC),A
+        LD      A,164
+        LD      (TY),A
+        LD      A,4
+        CALL    SETFG
+        LD      A,(LV_BADCOL)
+        CP      255
+        LD      A,96
+        JR      NZ,MS_L1
+        LD      A,116
+MS_L1:  LD      (TX),A
+        LD      HL,TXT_YES
+        CALL    PRINT
+        LD      A,(LV_BADCOL)
+        CP      255
+        JR      Z,MS_L2
+        LD      A,3
+        CALL    SETFG
+        LD      A,144
+        LD      (TX),A
+        LD      HL,TXT_NO
+        CALL    PRINT
+MS_L2:  LD      A,1
+        LD      (TSC),A
+        LD      A,196
+        LD      (TY),A
+        LD      HL,TXT_PRESS
+        LD      A,1
+        CALL    PRINT_CENTER_SH
+        CALL    SPR_UPDATE
+        CALL    DISP_ON
+        CALL    MUSIC_START
+        CALL    WAIT_FIRE
+        CALL    MUSIC_STOP
+        CALL    DISP_OFF
+        CALL    SPR_HIDE_ALL
+        RET
+SPR_INIT_ICONS:
+        CALL    SPR_HIDE_ALL_SHADOW
+        LD      HL,SPRSH
+        LD      (HL),146
+        INC     HL
+        LD      A,(LV_BADCOL)
+        CP      255
+        LD      A,120
+        JR      Z,SII_1
+        LD      A,100
+SII_1:  LD      (HL),A
+        INC     HL
+        LD      (HL),0
+        INC     HL
+        LD      (HL),0
+        INC     HL
+        LD      A,(LV_BADCOL)
+        CP      255
+        RET     Z
+        LD      (HL),146
+        INC     HL
+        LD      (HL),140
+        INC     HL
+        LD      A,(LV_BADSH)
+        ADD     A,A
+        ADD     A,A
+        LD      (HL),A
+        RET
+SPR_HIDE_ALL_SHADOW:
+        LD      HL,SPRSH
+        LD      B,16
+SHS1:   LD      (HL),216
+        INC     HL
+        XOR     A
+        LD      (HL),A
+        INC     HL
+        LD      (HL),A
+        INC     HL
+        LD      (HL),A
+        INC     HL
+        DJNZ    SHS1
+        RET
+TXT_EMPTY: DB   0
+TXT_LEVEL: DB   "LEVEL ",0
+TXT_CATCH: DB   "CATCH ",0
+TXT_STARS2: DB  " STARS",0
+TXT_IN:    DB   "IN ",0
+TXT_SEC:   DB   " SECONDS",0
+TXT_YES:   DB   "YES",0
+TXT_NO:    DB   "NO",0
+TXT_PRESS: DB   "PRESS FIRE",0
+
+; ---- small string builders for the mission lines ----
+LINEBUF EQU     BUF+32
+ADDSTR: LD      A,(HL)
+        OR      A
+        RET     Z
+        INC     HL
+        LD      (DE),A
+        INC     DE
+        JR      ADDSTR
+ADDNUM: LD      B,0
+AN1:    CP      10
+        JR      C,AN2
+        SUB     10
+        INC     B
+        JR      AN1
+AN2:    LD      C,A
+        LD      A,B
+        OR      A
+        JR      Z,AN3
+        ADD     A,'0'
+        LD      (DE),A
+        INC     DE
+AN3:    LD      A,C
+        ADD     A,'0'
+        LD      (DE),A
+        INC     DE
+        RET
+; MLINE: HL = prefix, DE = suffix, A = number; centred on TY at scale TSC; number in yellow
+MLINE:
+        LD      (TSTR),HL
+        LD      (MSUF),DE
+        LD      (MNUM),A
+        LD      DE,LINEBUF
+        LD      HL,(TSTR)
+        CALL    ADDSTR
+        LD      A,(MNUM)
+        CALL    ADDNUM
+        LD      HL,(MSUF)
+        CALL    ADDSTR
+        XOR     A
+        LD      (DE),A
+        LD      HL,LINEBUF
+        CALL    PC_X
+        LD      A,1
+        CALL    SETFG
+        LD      HL,(TSTR)
+        CALL    PRINT
+        LD      A,2
+        CALL    SETFG
+        LD      DE,NUMBUF
+        LD      A,(MNUM)
+        CALL    ADDNUM
+        XOR     A
+        LD      (DE),A
+        LD      HL,NUMBUF
+        CALL    PRINT
+        LD      A,1
+        CALL    SETFG
+        LD      HL,(MSUF)
+        JP      PRINT
+
+; ---- title-screen song (player in song.asm, module SG) ----
+SONG_START:
+        CALL    SG.START
+        XOR     A
+        LD      (SONGDIV),A
+        LD      A,1
+        LD      (SONGON),A
+        RET
+SONG_STOP:
+        XOR     A
+        LD      (SONGON),A
+        JP      SOUND_INIT              ; silence and restore the mixer for the game's sound effects
+SONG_UPDATE:
+        LD      A,(SONGON)
+        OR      A
+        RET     Z
+        LD      A,(HZLIM)
+        CP      60
+        JP      NZ,SG.TICK              ; 50 Hz: the player runs every frame
+        LD      A,(SONGDIV)             ; 60 Hz: skip every 6th frame -> exactly 50 player ticks per second
+        INC     A
+        CP      6
+        JR      C,SU6
+        XOR     A
+        LD      (SONGDIV),A
+        RET
+SU6:    LD      (SONGDIV),A
+        JP      SG.TICK

@@ -1,0 +1,293 @@
+; ============================================================
+; vdp.asm -- VDP helpers (all called with interrupts disabled)
+; ============================================================
+; VWR: HL = VRAM address (0..$7FFF) -> set write pointer (sets R#14). Keeps HL.
+VWR:
+        LD      A,H
+        RLCA
+        RLCA
+        AND     3
+        OUT     ($99),A
+        LD      A,$8E
+        OUT     ($99),A
+        LD      A,L
+        OUT     ($99),A
+        LD      A,H
+        AND     $3F
+        OR      $40
+        OUT     ($99),A
+        RET
+VRD:
+        LD      A,H
+        RLCA
+        RLCA
+        AND     3
+        OUT     ($99),A
+        LD      A,$8E
+        OUT     ($99),A
+        LD      A,L
+        OUT     ($99),A
+        LD      A,H
+        AND     $3F
+        OUT     ($99),A
+        RET
+VWR_DE:
+        EX      DE,HL
+        CALL    VWR
+        EX      DE,HL
+        RET
+
+; wait for VDP command engine to finish
+WAIT_CE:
+        LD      A,2
+        OUT     ($99),A
+        LD      A,$8F
+        OUT     ($99),A
+WCE1:   IN      A,($99)
+        RRA
+        JR      C,WCE1
+        XOR     A
+        OUT     ($99),A
+        LD      A,$8F
+        OUT     ($99),A
+        RET
+
+; FILL: FX,FY,FW(0=256),FH,FC -> HMMV rectangle on page 0
+FILL:
+        CALL    WAIT_CE
+        LD      A,36
+        OUT     ($99),A
+        LD      A,$91
+        OUT     ($99),A
+        LD      C,$9B
+        LD      A,(FX)
+        OUT     (C),A
+        XOR     A
+        OUT     (C),A
+        LD      A,(FY)
+        OUT     (C),A
+        XOR     A
+        OUT     (C),A
+        LD      A,(FW)
+        OUT     (C),A
+        LD      A,(FW)
+        OR      A
+        LD      A,0
+        JR      NZ,FL1
+        INC     A
+FL1:    OUT     (C),A
+        LD      A,(FH)
+        OUT     (C),A
+        XOR     A
+        OUT     (C),A
+        LD      A,(FC)
+        LD      B,A
+        ADD     A,A
+        ADD     A,A
+        ADD     A,A
+        ADD     A,A
+        OR      B
+        OUT     (C),A
+        XOR     A
+        OUT     (C),A
+        LD      A,$C0
+        OUT     (C),A
+        JP      WAIT_CE
+
+; FILLR: B=x C=y D=w E=h A=colour
+FILLR:
+        LD      (FC),A
+        LD      A,B
+        LD      (FX),A
+        LD      A,C
+        LD      (FY),A
+        LD      A,D
+        LD      (FW),A
+        LD      A,E
+        LD      (FH),A
+        JR      FILL
+
+CLS_BLACK:
+        XOR     A
+        LD      (FX),A
+        LD      (FY),A
+        LD      (FW),A
+        LD      (FC),A
+        LD      A,212
+        LD      (FH),A
+        JR      FILL
+
+; VDPW: B = value, C = register (own routine: the BIOS WRTVDP re-enables interrupts)
+VDPW:
+        LD      A,B
+        OUT     ($99),A
+        LD      A,C
+        OR      $80
+        OUT     ($99),A
+        RET
+DISP_OFF:
+        LD      A,(R1VAL)
+        AND     $BF
+        LD      (R1VAL),A
+        LD      B,A
+        LD      C,1
+        JR      VDPW
+DISP_ON:
+        LD      A,(R1VAL)
+        OR      $40
+        LD      (R1VAL),A
+        LD      B,A
+        LD      C,1
+        JR      VDPW
+
+; palette: SETPAL0 resets the palette pointer, SETPAL writes B bytes from HL
+SETPAL0:
+        XOR     A
+        OUT     ($99),A
+        LD      A,$90
+        OUT     ($99),A
+        RET
+SETPAL:
+        LD      C,$9A
+        OTIR
+        RET
+
+; game palette: fixed 0..8 + hue row (A = hue)
+SETPAL_GAME:
+        PUSH    AF
+        CALL    SETPAL0
+        LD      HL,PAL_FIXED
+        LD      B,18
+        CALL    SETPAL
+        POP     AF
+        LD      L,A
+        LD      H,0
+        ADD     HL,HL           ; *2
+        LD      D,H
+        LD      E,L
+        ADD     HL,HL           ; *4
+        ADD     HL,HL           ; *8
+        ADD     HL,DE           ; *10
+        ADD     HL,DE           ; *12
+        ADD     HL,DE           ; *14
+        LD      DE,PAL_HUES
+        ADD     HL,DE
+        LD      B,14
+        JP      SETPAL
+SETPAL_LOGO:
+        CALL    SETPAL0
+        LD      HL,PAL_LOGO
+        LD      B,32
+        JP      SETPAL
+
+; border colour: A = palette index
+SET_BORDER:
+        OUT     ($99),A
+        LD      A,$87
+        OUT     ($99),A
+        RET
+
+; sprite shadow -> VRAM
+SPR_UPDATE:
+        LD      HL,SPR_ATT
+        CALL    VWR
+        LD      HL,SPRSH
+        LD      B,64
+        LD      C,$98
+        OTIR
+        RET
+
+SPR_HIDE_ALL:                   ; every sprite hidden (216 ends the list at sprite 0)
+        LD      HL,SPRSH
+        LD      B,16
+SH1:    LD      (HL),216
+        INC     HL
+        XOR     A
+        LD      (HL),A
+        INC     HL
+        LD      (HL),A
+        INC     HL
+        LD      (HL),A
+        INC     HL
+        DJNZ    SH1
+        JP      SPR_UPDATE
+
+; SETSPRCOL: A=sprite number, B=shape(0 star,1 bomb), C=colour index (COLTAB)
+SETSPRCOL:
+        LD      (TMPK),A
+        LD      HL,COLTAB
+        LD      E,C
+        LD      D,0
+        ADD     HL,DE
+        LD      D,(HL)          ; D = palette colour
+        LD      HL,BUF
+        LD      A,B
+        OR      A
+        JR      NZ,SSC_BOMB
+        LD      B,16
+SSC1:   LD      (HL),D
+        INC     HL
+        DJNZ    SSC1
+        JR      SSC_W
+SSC_BOMB:
+        LD      B,5
+SSC2:   LD      (HL),2          ; fuse spark: yellow
+        INC     HL
+        DJNZ    SSC2
+        LD      B,11
+SSC3:   LD      (HL),D
+        INC     HL
+        DJNZ    SSC3
+SSC_W:
+        LD      A,(TMPK)
+        LD      L,A
+        LD      H,0
+        ADD     HL,HL
+        ADD     HL,HL
+        ADD     HL,HL
+        ADD     HL,HL
+        LD      DE,SPR_COL
+        ADD     HL,DE
+        CALL    VWR
+        LD      HL,BUF
+        LD      B,16
+        LD      C,$98
+        OTIR
+        RET
+COLTAB: DB      2,5,4,3         ; yellow, cyan, green, red
+
+; cart colour tables (sprite 0 = rim+wheels, sprite 1 = body)
+SETUP_CART_COLS:
+        LD      HL,SPR_COL
+        CALL    VWR
+        LD      HL,CART_COL0
+        LD      B,32
+        LD      C,$98
+        OTIR
+        RET
+CART_COL0:
+        DB      0,0,0,1,5,5,0,0,0,0,0,2,2,3,0,0
+CART_COL1:
+        DB      0,0,0,0,0,0,1,5,5,7,7,0,0,0,0,0
+
+; sprite patterns -> VRAM
+SPR_PATTERNS:
+        LD      HL,SPR_PAT
+        CALL    VWR
+        LD      HL,SPRITE_PATS
+        LD      BC,SPRITE_PATS_END-SPRITE_PATS
+SP1:    LD      A,(HL)
+        OUT     ($98),A
+        INC     HL
+        DEC     BC
+        LD      A,B
+        OR      C
+        JR      NZ,SP1
+        RET
+
+; PSG write A=reg E=value
+PSGW:
+        OUT     ($A0),A
+        LD      A,E
+        OUT     ($A1),A
+        RET

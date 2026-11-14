@@ -1,0 +1,455 @@
+; ============================================================
+; SHOOTING STARS 2026  --  MSX2 ROM (ASCII16 mapper, 64 KB)
+; bank 0 = code (this file), banks 1..3 = Pletter packed graphics
+; ============================================================
+        ORG     $4000
+        DB      "AB"
+        DW      INIT
+        DW      0,0,0,0,0,0
+
+        INCLUDE "equ.asm"
+
+INIT:
+        DI
+        LD      SP,$F300
+        CALL    SETP2
+        XOR     A
+        LD      (BANK1),A
+        INC     A
+        LD      (BANK2),A
+        XOR     A
+        LD      (CLIKSW),A
+        LD      A,5
+        CALL    CHGMOD                  ; SCREEN 5
+        DI
+        LD      A,(RG1SAV)
+        OR      2                       ; 16x16 sprites
+        LD      (R1VAL),A
+        LD      B,A
+        LD      C,1
+        CALL    VDPW
+        LD      A,(RG8SAV)
+        AND     $DD                     ; sprites on, colour 0 transparent
+        LD      B,A
+        LD      C,8
+        CALL    VDPW
+        LD      A,(RG9SAV)
+        OR      $80                     ; 212 lines
+        LD      B,A
+        LD      C,9
+        CALL    VDPW
+        LD      B,0
+        LD      C,7
+        CALL    VDPW                    ; backdrop colour 0
+        CALL    GICINI
+        DI
+        CALL    SOUND_INIT
+        CALL    LOAD_FONT
+        DI
+        CALL    SPR_PATTERNS
+        LD      A,(RG9SAV)
+        AND     2
+        LD      A,60
+        JR      Z,IN1
+        LD      A,50
+IN1:    LD      (HZLIM),A
+        LD      HL,$ACE1
+        LD      (V_RND),HL
+        XOR     A
+        LD      (STARTLV),A
+        XOR     A
+        LD      (SFXPTR),A
+        LD      (SFXPTR+1),A
+
+        IFDEF WINONLY
+        JP      VICTORY                 ; win-screen-only build
+        ENDIF
+        IFNDEF WINONLY
+        CALL    INTRO                   ; FONY PRESENTS start-up screen
+        ENDIF
+; ------------------------------------------------------------
+TITLE:
+        XOR     A
+        LD      (STATE),A
+        CALL    DISP_OFF
+        CALL    SETPAL_LOGO
+        CALL    SPR_HIDE_ALL
+        LD      A,4
+        CALL    LOADIMG
+        LD      A,2
+        LD      (TSC),A
+        LD      A,10
+        LD      (TY),A
+        LD      HL,TXT_TITLE
+        LD      A,15
+        CALL    PRINT_CENTER_SH
+        LD      A,1
+        LD      (TSC),A
+        LD      A,30
+        LD      (TY),A
+        LD      HL,TXT_SUB
+        LD      A,15
+        CALL    PRINT_CENTER_SH
+        LD      A,194                   ; one text line lower than before
+        LD      (TY),A
+        LD      HL,TXT_START
+        LD      A,15
+        CALL    PRINT_CENTER_SH
+        CALL    DISP_ON
+        CALL    SONG_START
+        CALL    WAIT_FIRE
+        CALL    SONG_STOP
+        LD      A,(STARTLV)
+        LD      (LEVEL),A
+        LD      A,3
+        LD      (LIVES),A
+
+NEXT_ATTEMPT:
+        CALL    LOAD_LEVEL
+        CALL    MISSION_SCREEN
+        CALL    PLAY_LEVEL
+        LD      A,(RESULT)
+        OR      A
+        JR      NZ,FAILED
+        ; ---- won ----
+        CALL    SPR_HIDE_ALL
+        LD      A,SFX_WIN
+        CALL    SFX_PLAY
+        LD      HL,TXT_DONE1
+        LD      DE,TXT_DONE2
+        CALL    PANEL
+        LD      A,3
+        LD      (STATE),A
+        LD      BC,140
+        CALL    WAIT_FRAMES
+        LD      A,(LEVEL)
+        INC     A
+        LD      (LEVEL),A
+        CP      NUM_LEVELS
+        JR      NZ,NEXT_ATTEMPT
+        JP      VICTORY
+FAILED:
+        CALL    SPR_HIDE_ALL
+        LD      A,SFX_LOSE
+        CALL    SFX_PLAY
+        LD      HL,TXT_UP1
+        LD      DE,TXT_UP2
+        CALL    PANEL
+        LD      A,3
+        LD      (STATE),A
+        LD      BC,130
+        CALL    WAIT_FRAMES
+        LD      A,(LIVES)
+        DEC     A
+        LD      (LIVES),A
+        JR      NZ,NEXT_ATTEMPT
+        ; ---- game over ----
+        LD      A,SFX_OVER
+        CALL    SFX_PLAY
+        LD      HL,TXT_GO1
+        LD      DE,TXT_GO2
+        CALL    PANEL
+        LD      A,3
+        LD      (STATE),A
+        LD      BC,200
+        CALL    WAIT_FRAMES
+        JP      TITLE
+
+VICTORY:
+        LD      A,4
+        LD      (STATE),A
+        CALL    DISP_OFF
+        CALL    SND_QUIET
+        CALL    SETPAL_VICTORY
+        CALL    SPR_HIDE_ALL
+        LD      A,5
+        CALL    LOADIMG
+        LD      A,2
+        LD      (TSC),A
+        LD      A,12
+        LD      (TY),A
+        LD      HL,TXT_V1
+        LD      A,15
+        CALL    PRINT_CENTER_SH
+        LD      A,1
+        LD      (TSC),A
+        LD      A,36
+        LD      (TY),A
+        LD      HL,TXT_V2
+        LD      A,15
+        CALL    PRINT_CENTER_SH
+        LD      A,48
+        LD      (TY),A
+        LD      HL,TXT_V3
+        LD      A,15
+        CALL    PRINT_CENTER_SH
+        LD      A,201
+        LD      (TY),A
+        LD      HL,TXT_V4
+        LD      A,15
+        CALL    PRINT_CENTER_SH
+        XOR     A
+        LD      (VICPH),A
+        LD      (VICFR),A
+        LD      HL,0
+        LD      (WAITC),HL
+        CALL    DISP_ON
+        CALL    SONG_START
+VIC_LOOP:
+        CALL    WAITVB
+        CALL    SONG_UPDATE
+        CALL    SOUND_UPDATE
+        CALL    SETPAL_VICTORY          ; upper palette, written during the vertical blank
+        LD      B,VIC_SPLIT
+        LD      C,19
+        CALL    VDPW                    ; line compare for the colour split
+        LD      A,1
+        OUT     ($99),A
+        LD      A,$8F
+        OUT     ($99),A                 ; status register 1
+        IN      A,($99)                 ; clear a pending line flag
+VIC_POLL:
+        IN      A,($99)
+        RRA
+        JR      NC,VIC_POLL             ; wait for the line (FH flag)
+        XOR     A
+        OUT     ($99),A
+        LD      A,$8F
+        OUT     ($99),A                 ; back to status register 0
+        CALL    VIC_LOWPAL              ; lower palette, entries 1..15 (entry 0 is the same in both)
+        LD      HL,(WAITC)
+        INC     HL
+        LD      (WAITC),HL
+        LD      A,(VICFR)
+        INC     A
+        CP      4
+        JR      C,VIC_NA
+        LD      A,(VICPH)               ; neon grid: rotate the four line shades
+        INC     A
+        AND     3
+        LD      (VICPH),A
+        XOR     A
+VIC_NA: LD      (VICFR),A
+        LD      HL,(WAITC)
+        LD      A,H
+        OR      A
+        JR      Z,VIC_LOOP              ; ignore the fire button for the first 256 frames
+        CALL    RAND8
+        CALL    READ_FIRE
+        OR      A
+        JR      Z,VIC_LOOP
+        IFDEF WINONLY
+        JR      VIC_LOOP                ; win-screen-only build: stay on this screen
+        ELSE
+        CALL    SONG_STOP
+        JP      TITLE
+        ENDIF
+
+; lower palette: entries 1..8 fixed, 9..12 the rotating grid shades, 13..15 fixed
+VIC_LOWPAL:
+        LD      A,1
+        OUT     ($99),A
+        LD      A,$90
+        OUT     ($99),A
+        LD      C,$9A
+        LD      HL,PAL_VICTORY_LOW+2
+        LD      B,16
+        OTIR
+        LD      A,(VICPH)
+        ADD     A,A
+        LD      E,A
+        LD      D,0
+        LD      HL,VIC_SH
+        ADD     HL,DE
+        LD      B,8
+        OTIR
+        LD      HL,PAL_VICTORY_LOW+26
+        LD      B,6
+        OTIR
+        RET
+
+SETPAL_VICTORY:
+        CALL    SETPAL0
+        LD      HL,PAL_VICTORY
+        LD      B,32
+        JP      SETPAL
+
+; ------------------------------------------------------------
+; PLAY_LEVEL: RESULT = 0 won, 1 time up
+PLAY_LEVEL:
+        CALL    DISP_OFF
+        LD      A,(LV_BG)
+        CALL    LOADIMG
+        CALL    SETUP_CART_COLS
+        CALL    CLEAR_OBJS
+        XOR     A
+        LD      (GOT),A
+        LD      (CXL),A
+        LD      (CVXL),A
+        LD      (CVXH),A
+        LD      (FRAMECNT),A
+        LD      (FLASHT),A
+        LD      (DIRV),A
+        LD      A,120
+        LD      (CXH),A
+        LD      A,(LV_TIME)
+        LD      (TIMELEFT),A
+        LD      A,20
+        LD      (SPAWNT),A
+        CALL    HUD_DRAW
+        XOR     A
+        LD      (HUDDIRTY),A
+        CALL    SPR_HIDE_ALL_SHADOW
+        LD      A,HIDEY
+        LD      (SPRSH+8),A
+        LD      (SPRSH+12),A
+        LD      (SPRSH+16),A
+        LD      (SPRSH+20),A
+        CALL    CART_SPRITES
+        CALL    SPR_UPDATE
+        CALL    SND_QUIET
+        CALL    DISP_ON
+        LD      A,2
+        LD      (STATE),A
+PL_LOOP:
+        CALL    WAITVB
+        CALL    SPR_UPDATE
+        CALL    SOUND_UPDATE
+        CALL    READ_DIR
+        CALL    MOVE_CART
+        CALL    CART_SPRITES
+        CALL    UPDATE_OBJS
+        CALL    FALL_SOUND
+        ; spawning
+        LD      A,(SPAWNT)
+        OR      A
+        JR      Z,PL_SPAWN
+        DEC     A
+        LD      (SPAWNT),A
+        JR      PL_TIME
+PL_SPAWN:
+        CALL    SPAWN_OBJ
+        LD      A,(LV_SINT)
+        LD      B,A
+        LD      A,(V_SPR)
+        CALL    RANDRANGE
+        ADD     A,B
+        LD      (SPAWNT),A
+PL_TIME:
+        LD      A,(FRAMECNT)
+        INC     A
+        LD      B,A
+        LD      A,(HZLIM)
+        CP      B
+        LD      A,B
+        JR      NZ,PL_TSTORE
+        XOR     A
+        LD      (FRAMECNT),A
+        LD      A,(TIMELEFT)
+        OR      A
+        JR      Z,PL_FLASH
+        DEC     A
+        LD      (TIMELEFT),A
+        LD      A,1
+        LD      (HUDDIRTY),A
+        LD      A,(TIMELEFT)
+        OR      A
+        JR      Z,PL_FLASH
+        CP      6
+        JR      NC,PL_FLASH
+        LD      A,SFX_TICK
+        CALL    SFX_PLAY
+        JR      PL_FLASH
+PL_TSTORE:
+        LD      (FRAMECNT),A
+PL_FLASH:
+        LD      A,(FLASHT)
+        OR      A
+        JR      Z,PL_CHECK
+        DEC     A
+        LD      (FLASHT),A
+        JR      NZ,PL_CHECK
+        XOR     A
+        CALL    SET_BORDER
+PL_CHECK:
+        LD      A,(HUDDIRTY)
+        OR      A
+        JR      Z,PL_CK2
+        XOR     A
+        LD      (HUDDIRTY),A
+        CALL    HUD_DRAW
+PL_CK2:
+        LD      A,(GOT)
+        LD      B,A
+        LD      A,(LV_N)
+        CP      B
+        JR      Z,PL_WON
+        JR      C,PL_WON
+        LD      A,(TIMELEFT)
+        OR      A
+        JP      NZ,PL_LOOP
+        LD      A,1
+        LD      (RESULT),A
+        JR      PL_END
+PL_WON: XOR     A
+        LD      (RESULT),A
+PL_END: CALL    SND_QUIET
+        XOR     A
+        CALL    SET_BORDER
+        RET
+
+; ------------------------------------------------------------
+; enable ROM in page 2 (same slot as page 1)
+SETP2:
+        CALL    RSLREG
+        RRCA
+        RRCA
+        AND     3
+        LD      C,A
+        LD      B,0
+        LD      HL,EXPTBL
+        ADD     HL,BC
+        LD      A,(HL)
+        AND     $80
+        OR      C
+        LD      C,A
+        INC     HL
+        INC     HL
+        INC     HL
+        INC     HL
+        LD      A,(HL)
+        AND     $0C
+        OR      C
+        LD      H,$80
+        CALL    ENASLT
+        RET
+
+        INCLUDE "vdp.asm"
+        INCLUDE "text.asm"
+        INCLUDE "unpack.asm"
+        INCLUDE "intro.asm"
+        INCLUDE "sound.asm"
+        INCLUDE "song.asm"
+        INCLUDE "game.asm"
+
+TXT_TITLE: DB   "SHOOTING STARS",0
+TXT_SUB:   DB   "(C) FONY 2026",0
+TXT_START: DB   "PRESS FIRE TO START",0
+TXT_DONE1: DB   "LEVEL COMPLETE",0
+TXT_DONE2: DB   "WELL DONE!",0
+TXT_UP1:   DB   "TIME IS UP",0
+TXT_UP2:   DB   "TRY AGAIN",0
+TXT_GO1:   DB   "GAME OVER",0
+TXT_GO2:   DB   "BETTER LUCK NEXT TIME",0
+TXT_V1:    DB   "CONGRATULATIONS",0
+TXT_V2:    DB   "ALL STARS ARE CAUGHT!",0
+TXT_V3:    DB   "YOU ARE A TRUE STAR CATCHER",0
+TXT_V4:    DB   "PRESS FIRE",0
+
+        INCLUDE "font.inc"
+        INCLUDE "gfxtab.inc"
+        INCLUDE "pal.inc"
+        INCLUDE "sprites.inc"
+        INCLUDE "levels.inc"
+
+        DS      $8000-$,$FF             ; code must fit in one 16 KB bank
