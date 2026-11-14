@@ -1,0 +1,104 @@
+# Shooting Stars 2026 — Manual
+
+A game for the MSX2 by **FONY**.
+
+![Title screen](docs/title.png)
+
+## What is it about?
+
+Stars fall down from space. You steer a small spacecraft and catch them in its dish.
+Each of the **12 levels** gives you a mission: catch a number of stars within a time limit.
+It gets harder from level to level: the stars fall faster, wave or zigzag on their way down, more of them fall at the same time,
+and bombs and stars of the wrong colour show up that you must **not** catch.
+
+## System requirements
+
+- An **MSX2**, MSX2+ or MSX turbo R (or an emulator such as openMSX).
+- The game runs on both **50 Hz (PAL)** and **60 Hz (NTSC)** machines and plays at the same speed on both.
+- It comes as a **64 KB cartridge ROM** (file `ShootingStars2026.rom`) and uses the **ASCII16** mapper setting.
+  Select that setting in your emulator or flash cartridge if it is not detected automatically.
+- Controls: **cursor keys and space bar**, or a **joystick** in port 1.
+- Sound comes from the built-in sound chip of the MSX; no extra sound cartridge is needed.
+
+## Starting the game
+
+Put the cartridge in the MSX (or load the ROM in your emulator) and switch the computer on.
+
+1. First **FONY presents** appears: the FONY logo scrolls up the screen, then PRESENTS fades in below it.
+2. Then comes the **title screen** with a tune. Press **fire** to begin.
+
+![FONY presents](docs/intro.png)
+
+## Controls
+
+| Action | Keyboard | Joystick (port 1) |
+|---|---|---|
+| Move left | cursor left | stick left |
+| Move right | cursor right | stick right |
+| Fire (start, continue) | space bar | fire button |
+
+Wherever it says "PRESS FIRE", press fire. During the intro, fire skips straight to the title screen.
+
+## Playing
+
+Before each level you see the **mission screen**. It shows the level number, how many stars you have to catch and how many seconds you get.
+Below that is a short explanation and two pictures: next to **YES** you see what to catch, next to **NO** what to let fall.
+A short bass line plays on this screen. Press fire to start.
+
+![Mission screen](docs/mission.png)
+
+During the game you see at the top:
+
+- **TIME**: the remaining time in seconds. In the last 5 seconds the number turns red and you hear a tick.
+- **STARS**: how many stars you have caught out of the number you need (for example 03/10).
+- **LIVES**: how many lives you have left. You start with 3.
+
+![Gameplay](docs/gameplay.png)
+
+### What do I catch?
+
+- **Yellow stars** count. Every good star brings you closer to the goal of the level and gives a "ping".
+- **Bombs** and **stars of the wrong colour** must be left alone. If you catch one you lose **5 seconds** and hear a buzzer. A bomb sounds extra nasty.
+- Listen: a falling star whistles, and the pitch drops the further it falls. With two stars at once you hear two whistles.
+
+If you catch enough stars in time, the level is complete and you move on to the next one.
+If time runs out you lose a life and try the same level again. If you lose all your lives it is **game over** and you start again from the beginning.
+
+### The 12 levels
+
+| Level | What is special? |
+|---|---|
+| 1 | Stars fall straight down. |
+| 2 | The stars start to wave. |
+| 3 | Two stars at the same time. |
+| 4 | Bombs! Do not catch them. |
+| 5 | Zigzagging stars and bombs. |
+| 6 | Only **green** stars count. Other colours cost time. |
+| 7 | Ice: your craft slides on. Braking takes time, so plan ahead. |
+| 8 | The stars turn red and back to yellow. Catch only the yellow ones. |
+| 9 | Fast zigzag and bombs. |
+| 10 | The stars change colour. Catch them at the moment they are **green**. |
+| 11 | Ice, bombs and high speed. |
+| 12 | The final test. |
+
+All mission screens:
+
+![All mission screens](docs/overview-mission-screens.png)
+
+And a look at every level:
+
+![All levels](docs/overview-levels.png)
+
+## You win!
+
+Complete level 12 and you get a special end screen with a spacecraft, a pile of caught stars and the title tune.
+Press fire to return to the title screen.
+
+![Win screen](docs/win.png)
+
+## Tips
+
+- Stay in the middle when you do not know where the next star will come from; that way you can go either way.
+- Look at the colour of a star before you move under it. In the colour levels it sometimes changes just before you catch it.
+- In the ice levels you have to let go in time: your craft keeps sliding for a moment.
+- Missing a star is not a problem; catching a bomb is worse. Do not be too greedy.

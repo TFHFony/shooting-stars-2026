@@ -1,4 +1,4 @@
-# Builds Overzicht-levels.png and Overzicht-opdrachtschermen.png from the test screenshots
+# Builds Overview-levels.png and Overview-mission-screens.png from the test screenshots
 import os, sys
 from PIL import Image, ImageDraw, ImageFont
 sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
@@ -9,17 +9,16 @@ def font(sz,bold=False):
         try: return ImageFont.truetype(n,sz)
         except Exception: pass
     return ImageFont.load_default()
-HUES=['oranje','rood','groen','blauw','paars','geel','cyaan','violet']
-PATH=['recht naar beneden','sinus (golvend)','zigzag']
+HUES=['orange','red','green','blue','purple','yellow','cyan','violet']
+PATH=['straight down','sine wave','zigzag']
 def special(l):
     s=[]
-    if l['ice']: s.append('ijs: de kar glijdt')
-    if l['rule']==1 or (l['rule']==3 and l['bomb']) or (l['rule']==1): pass
-    if l['bomb']: s.append('bommen %d%%'%round(l['bomb']*100/256))
-    if l['rule']==2: s.append('alleen %s sterren tellen'%['gele','cyaan','groene'][l['good']])
-    if l['mmode']==1: s.append('sterren wisselen geel/rood')
-    if l['mmode']==2: s.append('sterren wisselen van kleur')
-    return ', '.join(s) if s else 'geen bijzonderheden'
+    if l['ice']: s.append('ice: the craft slides')
+    if l['bomb']: s.append('bombs %d%%'%round(l['bomb']*100/256))
+    if l['rule']==2: s.append('only %s stars count'%['yellow','cyan','green'][l['good']])
+    if l['mmode']==1: s.append('stars switch yellow/red')
+    if l['mmode']==2: s.append('stars change colour')
+    return ', '.join(s) if s else 'nothing special'
 def crop(f):
     im=Image.open(f).convert('RGB'); w,h=im.size
     return im.crop((int(w*0.04),int(h*0.055),int(w*0.96),int(h*0.945)))
@@ -39,11 +38,11 @@ def sheet(prefix,out,title,captions):
     im.save(os.path.join(ROOT,out)); print(out,im.size)
 def cap_levels(i):
     l=LEVELS[i]
-    return ['Level %d  -  %d sterren in %d s (kleur: %s)'%(i+1,l['n'],l['t'],HUES[l['hue']]),
-            '%s, snelheid %.2f px/frame, %d tegelijk'%(PATH[l['path']],l['spd'],l['maxobj']),
+    return ['Level %d  -  %d stars in %d s (colour: %s)'%(i+1,l['n'],l['t'],HUES[l['hue']]),
+            '%s, speed %.2f px/frame, %d at a time'%(PATH[l['path']],l['spd'],l['maxobj']),
             special(l)]
 def cap_missions(i):
     l=LEVELS[i]
     return ['Level %d'%(i+1), l['t1'], l['t2'] or '-']
-sheet('pb','Overzicht-levels.png','Shooting Stars 2026 - overzicht van de 12 levels',cap_levels)
-sheet('m','Overzicht-opdrachtschermen.png','Shooting Stars 2026 - de 12 opdrachtschermen',cap_missions)
+sheet('pb','Overview-levels.png','Shooting Stars 2026 - the 12 levels',cap_levels)
+sheet('m','Overview-mission-screens.png','Shooting Stars 2026 - the 12 mission screens',cap_missions)

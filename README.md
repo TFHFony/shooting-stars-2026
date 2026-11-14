@@ -1,51 +1,51 @@
 # Shooting Stars 2026
 
-Een MSX2-spel van **FONY**: vang de vallende sterren met je ruimteschip. 12 levels, elk met een opdracht
-(zoveel sterren in zoveel seconden), steeds moeilijker: golvende en zigzaggende sterren, bommen,
-sterren in een verkeerde kleur, kleurwisselaars en ijs.
+An MSX2 game by **FONY**: catch the falling stars with your spacecraft. 12 levels, each with a mission
+(so many stars in so many seconds), getting harder all the time: waving and zigzagging stars, bombs,
+stars of the wrong colour, colour changers and ice.
 
-![Spel](docs/spel.png)
+![Gameplay](docs/gameplay.png)
 
-- **Spelen:** zie de [handleiding](HANDLEIDING.md).
-- **ROM:** `ShootingStars2026.rom` (64 KB, ASCII16-mapper, MSX2 of hoger, 50 en 60 Hz).
-- Overzichten: [alle levels](docs/overzicht-levels.png), [alle opdrachtschermen](docs/overzicht-opdrachtschermen.png).
+- **Playing:** see the [manual](MANUAL.md).
+- **ROM:** `ShootingStars2026.rom` (64 KB, ASCII16 mapper, MSX2 or better, 50 and 60 Hz).
+- Overviews: [all levels](docs/overview-levels.png), [all mission screens](docs/overview-mission-screens.png).
 
-## De ROM bouwen
+## Building the ROM
 
-Nodig:
+You need:
 
-- Python 3 met de bibliotheek Pillow (`pip install pillow`)
-- [sjasmplus](https://github.com/z00m128/sjasmplus) (`sjasmplus.exe` in de hoofdmap van het project)
-- Optioneel: openMSX om te testen
+- Python 3 with the Pillow library (`pip install pillow`)
+- [sjasmplus](https://github.com/z00m128/sjasmplus) (`sjasmplus.exe` in the project root)
+- Optional: openMSX for testing
 
 ```
 python build.py
 ```
 
-Dat maakt `ShootingStars2026.rom`. Het bouwscript maakt eerst de levels-tabel en het titelliedje opnieuw
-(uit de map `starsong`) en assembleert daarna de code uit `src/`. De afbeeldingen worden alleen opnieuw
-gecomprimeerd als `src/gfx.bin` ontbreekt of als je `python build.py --assets` draait.
+This produces `ShootingStars2026.rom`. The build script first regenerates the level table and the title tune
+(from the `starsong` folder) and then assembles the code in `src/`. The pictures are only recompressed
+when `src/gfx.bin` is missing or when you run `python build.py --assets`.
 
-In openMSX start je de ROM met bijvoorbeeld:
+To run the ROM in openMSX, for example:
 
 ```
 openmsx -machine Panasonic_FS-A1 -cart ShootingStars2026.rom -romtype ASCII16
 ```
 
-## Mappen
+## Folders
 
-| Map | Inhoud |
+| Folder | Contents |
 |---|---|
-| `src/` | Z80-broncode (`main.asm` en modules) en de gegenereerde gegevens |
-| `Current/` | Originele afbeeldingen uit de BASIC-versie (achtergronden, logo, FONY) |
-| `starsong/` | Titelliedje: speler (`star.asm`), notenschrijver (`make.py`) en `song.inc` |
-| `docs/` | Schermafbeeldingen voor de handleiding |
-| `.claude/stars-tools/` | Hulpscripts: afbeeldingen comprimeren, levels, lettertype, intro- en winscherm, tests |
+| `src/` | Z80 source code (`main.asm` and modules) and the generated data |
+| `Current/` | Original pictures from the BASIC version (backgrounds, logo, FONY) |
+| `starsong/` | Title tune: player (`star.asm`), note writer (`make.py`) and `song.inc` |
+| `docs/` | Screenshots used in the manual |
+| `.claude/stars-tools/` | Helper scripts: picture compression, levels, font, intro and win screen, tests |
 
-Het levelontwerp (snelheden, tijden, regels per level) staat in `.claude/stars-tools/gen_levels.py`.
+The level design (speeds, times, rules per level) lives in `.claude/stars-tools/gen_levels.py`.
 
-## Bronnen en dank
+## Credits
 
-- De compressie is gebaseerd op **Pletter** van XL2S Entertainment (een Python-port van de compressor en een Z80-uitpakker);
-  zie [NOTICE](NOTICE) voor de licentie van de onderliggende code van Team Bomba.
-- De achtergronden, het logo en de oorspronkelijke opzet komen uit de eerdere BASIC-versie van het spel.
+- The picture compression is based on **Pletter** by XL2S Entertainment (a Python port of the compressor and a Z80 unpacker);
+  see [NOTICE](NOTICE) for the license of the underlying code by Team Bomba.
+- The backgrounds, the logo and the original idea come from the earlier BASIC version of the game.
