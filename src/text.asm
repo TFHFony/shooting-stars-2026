@@ -54,6 +54,7 @@ PRINT:
         ADD     A,B
         LD      (TX),A
         POP     HL
+        CALL    SONG_POLL               ; keep the tune playing while text is drawn (DI)
         JR      PRINT
 
 ; PRINT_CENTER: HL=string, TY,TSC set -> centred on x

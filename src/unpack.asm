@@ -36,7 +36,7 @@ UNPACK:
         LD      IXH,E
         LD      E,1
         EXX
-        LD      IY,UP_LOOP
+        LD      IY,(UP_IYV)
 UP_LIT:
         LDI
 UP_LOOP:
@@ -108,6 +108,36 @@ UP_OFFS:
 UP_END:
         EXX
         RET
+; tune keeps playing while a picture is unpacked: all of this runs in DI, so the VDP frame flag is polled
+UP_POLL:
+        CALL    SONG_POLL
+        JP      UP_LOOP
+; SONG_POLL: if the frame flag is set, run one tick of the tune. Keeps every register.
+SONG_POLL:
+        PUSH    AF
+        LD      A,(SONGON)
+        OR      A
+        JR      NZ,SPL0
+        POP     AF                      ; no tune: leave the frame flag alone
+        RET
+SPL0:   IN      A,($99)
+        RLA
+        JR      C,SPL1
+        POP     AF
+        RET
+SPL1:   PUSH    BC
+        PUSH    DE
+        PUSH    HL
+        PUSH    IX
+        PUSH    IY
+        CALL    SONG_UPDATE
+        POP     IY
+        POP     IX
+        POP     HL
+        POP     DE
+        POP     BC
+        POP     AF
+        RET
 UP_GETBIT:
         LD      A,(HL)
         INC     HL
@@ -144,6 +174,14 @@ LOADIMG:
         LD      D,(HL)
         INC     HL
         LD      (IMG_LEN),DE
+        PUSH    HL
+        LD      HL,UP_LOOP
+        LD      A,(SONGON)
+        OR      A
+        JR      Z,LI0
+        LD      HL,UP_POLL
+LI0:    LD      (UP_IYV),HL
+        POP     HL
         LD      A,(IMG_N)
         LD      B,A
 LI1:    PUSH    BC
@@ -171,7 +209,8 @@ LI1:    PUSH    BC
         LD      C,$98
         OR      A
         JR      Z,LI3
-LI2:    LD      B,0
+LI2:    CALL    SONG_POLL
+        LD      B,0
         OTIR
         DEC     D
         JR      NZ,LI2

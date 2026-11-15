@@ -126,6 +126,8 @@ ATWD    EQU VAR+105
 ADJ0    EQU VAR+106     ; display adjust register R#18 as found at start-up
 QKT     EQU VAR+107     ; quake timer
 QKV     EQU VAR+108
+UP_IYV  EQU VAR+109     ; 2: where the unpacker jumps after every match (UP_LOOP or UP_POLL)
+HUDXG   EQU VAR+111     ; x of the star counter in the HUD
 INTFR   EQU VAR+100     ; intro scroll fraction (50 Hz)
 SONGON  EQU VAR+85      ; title-screen song playing (player RAM is at $C400..$C43F)      ; first level of a new game (0; only changed by test scripts)
 

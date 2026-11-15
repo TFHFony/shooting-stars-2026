@@ -19,3 +19,9 @@ rom+=bytes([0xFF])*(65536-len(rom)) if len(rom)<65536 else b''
 name='WinScherm.rom' if WIN else 'ShootingStars2026.rom'
 open(name,'wb').write(rom)
 print('Built',name,len(rom),'bytes')
+# the main ROM is also copied to the test site folder (overwrites the previous copy; skipped when the drive is missing)
+if not WIN:
+    dst=r'G:\Websites\test.file-hunter.com'
+    if os.path.isdir(dst):
+        import shutil
+        shutil.copyfile(name,os.path.join(dst,name)); print('Copied',name,'to',dst)

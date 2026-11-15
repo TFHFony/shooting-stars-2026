@@ -368,6 +368,7 @@ FADE_IN:
         LD      D,1
 FI_L:   PUSH    DE
         CALL    WAITVB
+        CALL    SONG_UPDATE
         POP     DE
         PUSH    DE
         CALL    FADE_SET
@@ -376,6 +377,7 @@ FI_L:   PUSH    DE
 FI_W:   PUSH    BC
         PUSH    DE
         CALL    WAITVB
+        CALL    SONG_UPDATE
         POP     DE
         POP     BC
         DJNZ    FI_W

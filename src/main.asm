@@ -399,7 +399,8 @@ PL_TIME:
         JR      Z,PL_FLASH
         DEC     A
         LD      (TIMELEFT),A
-        LD      A,1
+        LD      A,(HUDDIRTY)
+        OR      1
         LD      (HUDDIRTY),A
         LD      A,(TIMELEFT)
         OR      A
@@ -424,9 +425,7 @@ PL_CHECK:
         LD      A,(HUDDIRTY)
         OR      A
         JR      Z,PL_CK2
-        XOR     A
-        LD      (HUDDIRTY),A
-        CALL    HUD_DRAW
+        CALL    HUD_UPDATE
 PL_CK2:
         LD      A,(GOT)
         LD      B,A

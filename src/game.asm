@@ -459,7 +459,8 @@ UO_NOMORPH:
         LD      (GOT),A
         LD      A,SFX_CATCH
         CALL    SFX_PLAY
-        LD      A,1
+        LD      A,(HUDDIRTY)
+        OR      2
         LD      (HUDDIRTY),A
         JR      UO_KILL
 UO_BAD:
@@ -478,7 +479,8 @@ UO_BS:  CALL    SFX_PLAY
         LD      (FLASHT),A
         LD      A,3
         CALL    SET_BORDER
-        LD      A,1
+        LD      A,(HUDDIRTY)
+        OR      1
         LD      (HUDDIRTY),A
 UO_KILL:
         LD      (IX+0),0
@@ -596,6 +598,8 @@ HD_T1:  CALL    SETFG
         LD      (TX),A
         LD      HL,TXT_STARS
         CALL    PRINT
+        LD      A,(TX)
+        LD      (HUDXG),A
         LD      A,2
         CALL    SETFG
         LD      A,(GOT)
@@ -622,6 +626,75 @@ HD_T1:  CALL    SETFG
         LD      (HL),0
         LD      HL,NUMBUF
         JP      PRINT
+; HUD_UPDATE: HUDDIRTY bit 0 = time changed, bit 1 = stars changed; only that field is redrawn
+HUD_UPDATE:
+        LD      A,(HUDDIRTY)
+        PUSH    AF
+        XOR     A
+        LD      (HUDDIRTY),A
+        POP     AF
+        PUSH    AF
+        BIT     0,A
+        CALL    NZ,HUD_TIME
+        POP     AF
+        BIT     1,A
+        RET     Z
+HUD_GOT:
+        LD      A,(HUDXG)
+        LD      (FX),A
+        LD      B,A
+        LD      A,196
+        SUB     B
+        LD      (FW),A
+        XOR     A
+        LD      (FY),A
+        LD      (FC),A
+        LD      A,HUDH
+        LD      (FH),A
+        CALL    FILL
+        LD      A,1
+        LD      (TSC),A
+        LD      A,2
+        LD      (TY),A
+        LD      A,(HUDXG)
+        LD      (TX),A
+        LD      A,2
+        CALL    SETFG
+        LD      A,(GOT)
+        CALL    PRINTNUM
+        LD      A,1
+        CALL    SETFG
+        LD      HL,TXT_SLASH
+        CALL    PRINT
+        LD      A,(LV_N)
+        JP      PRINTNUM
+HUD_TIME:
+        LD      A,40
+        LD      (FX),A
+        LD      A,52
+        LD      (FW),A
+        XOR     A
+        LD      (FY),A
+        LD      (FC),A
+        LD      A,HUDH
+        LD      (FH),A
+        CALL    FILL
+        LD      A,1
+        LD      (TSC),A
+        LD      A,2
+        LD      (TY),A
+        LD      A,(TIMELEFT)
+        LD      B,A
+        LD      A,5
+        CP      B
+        LD      A,1
+        JR      C,HT1
+        LD      A,3                     ; last 5 seconds red
+HT1:    CALL    SETFG
+        LD      A,40
+        LD      (TX),A
+        LD      A,(TIMELEFT)
+        JP      PRINTNUM
 TXT_TIME:  DB   "TIME",0
 TXT_STARS: DB   "STARS ",0
 TXT_SLASH: DB   "/",0
