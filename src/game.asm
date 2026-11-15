@@ -932,11 +932,11 @@ MISSION_SCREEN:
         LD      HL,(LV_T2)
         LD      A,5
         CALL    PRINT_CENTER_SH
-        ; icons: good (sprite 0) and bad (sprite 1)
+        ; icons: good body (plane 2) and bad body (plane 3); white cores on planes 0 and 1
         LD      A,(LV_GOOD)
         LD      C,A
         LD      B,0
-        XOR     A
+        LD      A,2
         CALL    SETSPRCOL
         LD      A,(LV_BADCOL)
         CP      255
@@ -944,9 +944,17 @@ MISSION_SCREEN:
         LD      C,A
         LD      A,(LV_BADSH)
         LD      B,A
-        LD      A,1
+        LD      A,3
         CALL    SETSPRCOL
 MS_NOBAD:
+        LD      B,0
+        LD      C,4
+        XOR     A
+        CALL    SETSPRCOL               ; core colour tables: white
+        LD      B,0
+        LD      C,4
+        LD      A,1
+        CALL    SETSPRCOL
         CALL    SPR_INIT_ICONS
         ; labels
         LD      A,1
@@ -989,23 +997,30 @@ MS_L2:  LD      A,1
         RET
 SPR_INIT_ICONS:
         CALL    SPR_HIDE_ALL_SHADOW
-        LD      HL,SPRSH
-        LD      (HL),146
-        INC     HL
+        LD      HL,SPRSH+4
+        LD      (HL),HIDEY              ; plane 1 unused so far (216 would end the sprite list)
         LD      A,(LV_BADCOL)
         CP      255
         LD      A,120
         JR      Z,SII_1
         LD      A,100
-SII_1:  LD      (HL),A
+SII_1:  LD      C,A                     ; x of the good icon
+        LD      HL,SPRSH
+        LD      (HL),146
         INC     HL
-        LD      (HL),0
+        LD      (HL),C
         INC     HL
-        LD      (HL),0
+        LD      (HL),16                 ; core of the good star (plane 0)
+        LD      HL,SPRSH+8
+        LD      (HL),146
         INC     HL
+        LD      (HL),C
+        INC     HL
+        LD      (HL),0                  ; good star body (plane 2)
         LD      A,(LV_BADCOL)
         CP      255
         RET     Z
+        LD      HL,SPRSH+12
         LD      (HL),146
         INC     HL
         LD      (HL),140
@@ -1013,7 +1028,16 @@ SII_1:  LD      (HL),A
         LD      A,(LV_BADSH)
         ADD     A,A
         ADD     A,A
-        LD      (HL),A
+        LD      (HL),A                  ; bad body (plane 3)
+        LD      A,(LV_BADSH)
+        OR      A
+        RET     NZ                      ; a bomb has no core
+        LD      HL,SPRSH+4
+        LD      (HL),146
+        INC     HL
+        LD      (HL),140
+        INC     HL
+        LD      (HL),16                 ; core of the bad star (plane 1)
         RET
 SPR_HIDE_ALL_SHADOW:
         LD      HL,SPRSH
