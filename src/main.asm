@@ -108,20 +108,26 @@ TITLE:
         CP      2
         JR      Z,TPW
         CALL    ATTRACT                 ; 30 s idle: demo level
-        JR      Z,TSTART                ; fire during the demo starts the game
+        JR      Z,TSTART2               ; fire during the demo starts the game
         JP      TITLE
 TPW:    CALL    PW_ENTRY
         OR      A
         JP      Z,TITLE
         DEC     A
         LD      (PWLV),A
+        LD      A,1
+        CALL    STORY
+        CALL    WAIT_FIRE
         CALL    SONG_STOP
         LD      A,(PWLV)
         LD      (LEVEL),A
         LD      A,3
         LD      (LIVES),A
         JP      NEXT_ATTEMPT
-TSTART: CALL    SONG_STOP
+TSTART: LD      A,1
+        CALL    STORY
+        CALL    WAIT_FIRE
+TSTART2: CALL   SONG_STOP
         LD      A,(STARTLV)
         LD      (LEVEL),A
         LD      A,3
@@ -299,7 +305,16 @@ SETPAL_VICTORY:
 ; ------------------------------------------------------------
 ; ATTRACT: random level played by the computer, title tune keeps playing. Z on return = fire was pressed
 ATTRACT:
-        LD      A,NUM_LEVELS
+        XOR     A
+        CALL    STORY                   ; story screen first, no prompt
+        CALL    STORY_TIMED
+        OR      A
+        JR      Z,AT_GO
+        LD      A,2                     ; fire: start the game
+        LD      (RESULT),A
+        CP      2
+        RET
+AT_GO:  LD      A,NUM_LEVELS
         CALL    RANDRANGE
         LD      (LEVEL),A
         LD      A,3
@@ -496,6 +511,7 @@ SETP2:
         INCLUDE "song.asm"
         INCLUDE "game.asm"
         INCLUDE "pw.asm"
+        INCLUDE "story.asm"
 
 TXT_TITLE: DB   "SHOOTING STARS",0
 TXT_SUB:   DB   "(C) FONY 2026",0
