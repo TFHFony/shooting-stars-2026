@@ -74,3 +74,7 @@ __pycache__/
 /longsong/chords.inc
 /longsong/songs.inc
 /longsong/t_*.tcl
+/.claude/stars-tools/pwgen.py
+/.claude/stars-tools/test_pw.tcl
+/.claude/stars-tools/pw.log
+/.claude/stars-tools/shots/

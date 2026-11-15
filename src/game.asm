@@ -646,15 +646,16 @@ HUD_GOT:
         LD      A,196
         SUB     B
         LD      (FW),A
-        XOR     A
+        LD      A,STG
         LD      (FY),A
+        XOR     A
         LD      (FC),A
         LD      A,HUDH
         LD      (FH),A
         CALL    FILL
         LD      A,1
         LD      (TSC),A
-        LD      A,2
+        LD      A,STG+2
         LD      (TY),A
         LD      A,(HUDXG)
         LD      (TX),A
@@ -667,21 +668,23 @@ HUD_GOT:
         LD      HL,TXT_SLASH
         CALL    PRINT
         LD      A,(LV_N)
-        JP      PRINTNUM
+        CALL    PRINTNUM
+        JP      HUD_COPY
 HUD_TIME:
         LD      A,40
         LD      (FX),A
         LD      A,52
         LD      (FW),A
-        XOR     A
+        LD      A,STG
         LD      (FY),A
+        XOR     A
         LD      (FC),A
         LD      A,HUDH
         LD      (FH),A
         CALL    FILL
         LD      A,1
         LD      (TSC),A
-        LD      A,2
+        LD      A,STG+2
         LD      (TY),A
         LD      A,(TIMELEFT)
         LD      B,A
@@ -694,7 +697,42 @@ HT1:    CALL    SETFG
         LD      A,40
         LD      (TX),A
         LD      A,(TIMELEFT)
-        JP      PRINTNUM
+        CALL    PRINTNUM
+; HUD_COPY: the field (FX, FW) from the hidden lines up into the HUD, one fast HMMM copy
+HUD_COPY:
+        CALL    WAIT_CE
+        LD      A,32
+        OUT     ($99),A
+        LD      A,$91
+        OUT     ($99),A
+        LD      C,$9B
+        LD      A,(FX)
+        OUT     (C),A
+        XOR     A
+        OUT     (C),A                   ; source x
+        LD      A,STG
+        OUT     (C),A
+        XOR     A
+        OUT     (C),A                   ; source y
+        LD      A,(FX)
+        OUT     (C),A
+        XOR     A
+        OUT     (C),A                   ; destination x
+        OUT     (C),A
+        OUT     (C),A                   ; destination y = 0
+        LD      A,(FW)
+        OUT     (C),A
+        XOR     A
+        OUT     (C),A
+        LD      A,HUDH
+        OUT     (C),A
+        XOR     A
+        OUT     (C),A
+        OUT     (C),A                   ; colour (unused)
+        OUT     (C),A                   ; argument
+        LD      A,$D0
+        OUT     (C),A                   ; HMMM
+        RET
 TXT_TIME:  DB   "TIME",0
 TXT_STARS: DB   "STARS ",0
 TXT_SLASH: DB   "/",0
@@ -781,6 +819,17 @@ WT2:    CALL    WAITVB
         CALL    READ_FIRE
         OR      A
         JR      NZ,WT_FIRE
+        CALL    MENU_DIR
+        JR      Z,WT_IDLE
+        LD      A,(SEL)
+        XOR     1
+        LD      (SEL),A
+        CALL    DRAW_MENU
+        XOR     A
+        LD      (ATIDLE),A
+        LD      (ATSEC),A
+        JR      WT2
+WT_IDLE:
         LD      A,(ATIDLE)
         INC     A
         LD      B,A
@@ -799,8 +848,88 @@ WT3:    LD      A,B
 WT_TO:  LD      A,1
         RET
 WT_FIRE:
-        XOR     A
+        LD      A,(SEL)
+        ADD     A,A                     ; 0 = START, 2 = PASSWORD
         RET
+
+; MENU_DIR: Z = no new up/down press, NZ = cursor up or down (keyboard or joystick 1) just pressed
+MENU_DIR:
+        XOR     A
+        CALL    GTSTCK
+        PUSH    AF
+        LD      A,1
+        CALL    GTSTCK
+        POP     BC
+        DI
+        LD      C,A                     ; C = joystick, B = keyboard
+        LD      D,0
+        LD      A,B
+        CP      1
+        JR      Z,MD1
+        CP      5
+        JR      Z,MD1
+        LD      A,C
+        CP      1
+        JR      Z,MD1
+        CP      5
+        JR      NZ,MD4
+MD1:    LD      D,1
+MD4:    LD      A,(MNUP)
+        LD      E,A
+        LD      A,D
+        LD      (MNUP),A
+        CP      E
+        RET     Z
+        OR      A
+        RET
+
+; DRAW_MENU: START / PASSWORD, the selected one in yellow
+DRAW_MENU:
+        LD      A,1
+        LD      (TSC),A
+        LD      A,178
+        LD      (TY),A
+        LD      HL,TXT_MS
+        LD      A,(SEL)
+        OR      A
+        LD      A,12
+        JR      NZ,DM1
+        LD      A,15
+DM1:    CALL    PRINT_CENTER_SH
+        LD      A,194
+        LD      (TY),A
+        LD      HL,TXT_MP
+        LD      A,(SEL)
+        OR      A
+        LD      A,12
+        JR      Z,DM2
+        LD      A,15
+DM2:    JP      PRINT_CENTER_SH
+
+; PANEL_PW: GAME OVER with the code of the level that was lost (PWBUF)
+PANEL_PW:
+        LD      HL,TXT_GO1
+        LD      DE,TXT_EMPTY
+        CALL    PANEL
+        LD      HL,TXT_PWL
+        LD      DE,PWSHOW
+        LD      BC,9
+        LDIR
+        LD      HL,PWBUF
+        LD      BC,9
+        LDIR
+        LD      A,1
+        LD      (TSC),A
+        LD      A,107
+        LD      (TY),A
+        LD      HL,PWSHOW
+        LD      A,2
+        CALL    PRINT_CENTER_SH
+        LD      A,118
+        LD      (TY),A
+        LD      HL,TXT_PRESS
+        LD      A,1
+        JP      PRINT_CENTER_SH
 
 ; ATT_AI: demo steering -> DIRV. Follows the lowest good star above the cart, wanders when there is none.
 ; Returns A <> 0 when fire is pressed.

@@ -7,6 +7,9 @@ ENASLT  EQU $0024
 CHGMOD  EQU $005F
 RDSLT   EQU $000C
 WRTVDP  EQU $0047
+CHSNS   EQU $009C
+CHGET   EQU $009F
+KILBUF  EQU $0156
 GTSTCK  EQU $00D5
 GTTRIG  EQU $00D8
 GICINI  EQU $0090
@@ -128,6 +131,11 @@ QKT     EQU VAR+107     ; quake timer
 QKV     EQU VAR+108
 UP_IYV  EQU VAR+109     ; 2: where the unpacker jumps after every match (UP_LOOP or UP_POLL)
 HUDXG   EQU VAR+111     ; x of the star counter in the HUD
+SEL     EQU VAR+112     ; title menu: 0 START, 1 PASSWORD
+MNUP    EQU VAR+113
+PWCNT   EQU VAR+114
+PWLV    EQU VAR+115
+STG     EQU 214         ; hidden lines below the picture where HUD fields are drawn before they are copied up
 INTFR   EQU VAR+100     ; intro scroll fraction (50 Hz)
 SONGON  EQU VAR+85      ; title-screen song playing (player RAM is at $C400..$C43F)      ; first level of a new game (0; only changed by test scripts)
 

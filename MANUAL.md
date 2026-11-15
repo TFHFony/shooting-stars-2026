@@ -25,7 +25,7 @@ and bombs and stars of the wrong colour show up that you must **not** catch.
 Put the cartridge in the MSX (or load the ROM in your emulator) and switch the computer on.
 
 1. First **FONY presents** appears: the FONY logo scrolls up the screen, then PRESENTS fades in below it.
-2. Then comes the **title screen** with a tune. Press **fire** to begin.
+2. Then comes the **title screen** with a tune. Choose **START** (cursor up/down or joystick up/down, then **fire**) to begin, or **PASSWORD** to continue at a level you reached earlier. The tune keeps playing until you have chosen START or entered a valid password.
 
 ![FONY presents](docs/intro.png)
 
@@ -39,7 +39,7 @@ If you leave the title screen alone for about 30 seconds, a **demo** starts: the
 | Move right | cursor right | stick right |
 | Fire (start, continue) | space bar | fire button |
 
-Wherever it says "PRESS FIRE", press fire. During the intro, fire skips straight to the title screen.
+In the title menu, cursor up/down (or joystick up/down) selects START or PASSWORD. Wherever it says "PRESS FIRE", press fire. During the intro, fire skips straight to the title screen.
 
 ## Playing
 
@@ -64,7 +64,17 @@ During the game you see at the top:
 - Listen: a falling star whistles, and the pitch drops the further it falls. With two stars at once you hear two whistles.
 
 If you catch enough stars in time, the level is complete and you move on to the next one.
-If time runs out you lose a life and try the same level again. If you lose all your lives it is **game over** and you start again from the beginning.
+If time runs out you lose a life and try the same level again. If you lose all your lives it is **game over**: you see a password for the level you were on, and then you return to the title screen.
+
+### Passwords
+
+Every level has its own secret password of **8 capital letters**. When it is **game over**, the game over page shows the password of the level you were playing.
+Write it down. Next time, choose **PASSWORD** on the title screen, type the 8 letters on the keyboard (small letters are turned into capitals automatically)
+and press **Enter**. Backspace deletes a letter and **Esc** goes back to the title screen. A wrong password is refused; a correct one starts that level with 3 lives.
+
+![Game over with a password (blurred here)](docs/gameover.png)
+
+![Entering a password (blurred here)](docs/password.png)
 
 ### The 16 levels
 

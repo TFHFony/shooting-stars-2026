@@ -94,21 +94,33 @@ TITLE:
         LD      HL,TXT_SUB
         LD      A,15
         CALL    PRINT_CENTER_SH
-        LD      A,194                   ; one text line lower than before
-        LD      (TY),A
-        LD      HL,TXT_START
-        LD      A,15
-        CALL    PRINT_CENTER_SH
+        XOR     A
+        LD      (SEL),A
+        LD      (MNUP),A
+        CALL    DRAW_MENU
         CALL    DISP_ON
         LD      A,(SONGON)
         OR      A
         CALL    Z,SONG_START            ; after a demo the tune just keeps playing
-        CALL    WAIT_FIRE_T
+        CALL    WAIT_FIRE_T             ; 0 = START, 2 = PASSWORD, 1 = 30 s idle
         OR      A
         JR      Z,TSTART
+        CP      2
+        JR      Z,TPW
         CALL    ATTRACT                 ; 30 s idle: demo level
         JR      Z,TSTART                ; fire during the demo starts the game
         JP      TITLE
+TPW:    CALL    PW_ENTRY
+        OR      A
+        JP      Z,TITLE
+        DEC     A
+        LD      (PWLV),A
+        CALL    SONG_STOP
+        LD      A,(PWLV)
+        LD      (LEVEL),A
+        LD      A,3
+        LD      (LIVES),A
+        JP      NEXT_ATTEMPT
 TSTART: CALL    SONG_STOP
         LD      A,(STARTLV)
         LD      (LEVEL),A
@@ -157,13 +169,12 @@ FAILED:
         ; ---- game over ----
         LD      A,SFX_OVER
         CALL    SFX_PLAY
-        LD      HL,TXT_GO1
-        LD      DE,TXT_GO2
-        CALL    PANEL
+        LD      A,(LEVEL)
+        CALL    KGEN
+        CALL    PANEL_PW
         LD      A,3
         LD      (STATE),A
-        LD      BC,200
-        CALL    WAIT_FRAMES
+        CALL    WAIT_FIRE
         JP      TITLE
 
 VICTORY:
@@ -484,10 +495,14 @@ SETP2:
         INCLUDE "sound.asm"
         INCLUDE "song.asm"
         INCLUDE "game.asm"
+        INCLUDE "pw.asm"
 
 TXT_TITLE: DB   "SHOOTING STARS",0
 TXT_SUB:   DB   "(C) FONY 2026",0
 TXT_START: DB   "PRESS FIRE TO START",0
+TXT_MS:    DB   "START",0
+TXT_MP:    DB   "PASSWORD",0
+TXT_PWL:   DB   "PASSWORD ",0
 TXT_DONE1: DB   "LEVEL COMPLETE",0
 TXT_DONE2: DB   "WELL DONE!",0
 TXT_UP1:   DB   "TIME IS UP",0
