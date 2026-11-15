@@ -7,7 +7,7 @@ A game for the MSX2 by **FONY**.
 ## What is it about?
 
 Stars fall down from space. You steer a small spacecraft and catch them in its dish.
-Each of the **20 levels** gives you a mission: catch a number of stars within a time limit.
+Each of the **21 levels** gives you a mission: catch a number of stars within a time limit.
 It gets harder from level to level: the stars fall faster, wave or zigzag on their way down, more of them fall at the same time,
 and bombs and stars of the wrong colour show up that you must **not** catch.
 
@@ -82,9 +82,9 @@ and press **Enter**. Backspace deletes a letter and **Esc** goes back to the tit
 
 ![Entering a password (blurred here)](docs/password.png)
 
-On levels 19 and 20 the yellow parts of your craft turn **red** while the controls are reversed, and yellow again when they are normal.
+On levels 19, 20 and 21 the yellow parts of your craft turn **red** while the controls are reversed, and yellow again when they are normal.
 
-### The 20 levels
+### The 21 levels
 
 | Level | What is special? |
 |---|---|
@@ -107,7 +107,8 @@ On levels 19 and 20 the yellow parts of your craft turn **red** while the contro
 | 17 | **Left is right!** Same as level 16, but your cursors (and joystick) work the other way around. |
 | 18 | **Everything is upside down!** The picture is flipped, your craft is at the top and the stars and bombs rise from below. |
 | 19 | Upside down **and** left is right: level 18 with reversed controls. |
-| 20 | The final test: upside down, and the controls **flip after every star** that is caught or falls past. You start with normal controls. |
+| 20 | Almost at the end: upside down, and the controls **flip after every star** that is caught or falls past. You start with normal controls. |
+| 21 | **The final test:** level 20, but now also on **ice**. |
 
 All mission screens:
 
@@ -119,7 +120,7 @@ And a look at every level:
 
 ## You win!
 
-Complete level 20 and you get a special end screen with a spacecraft, a pile of caught stars and a victory tune.
+Complete level 21 and you get a special end screen with a spacecraft, a pile of caught stars and a victory tune.
 Press fire to return to the title screen.
 
 ![Win screen](docs/win.png)

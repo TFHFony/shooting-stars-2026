@@ -7,7 +7,7 @@ proc tick {} {
   set st [peek 0xC3B5]
   if {$st != $last} { set last $st; set n 0 } else { incr n }
   switch $st {
-    0 { if {$n == 1} { poke 0xC3BA 19 }
+    0 { if {$n == 1} { poke 0xC3BA 20 }
         if {$n == 6} tap }
     5 { if {$n % 6 == 3} tap }
     1 { if {$n % 6 == 1 && $n > 6} tap }
@@ -17,5 +17,5 @@ proc tick {} {
   after time 0.5 tick
 }
 after time 10 tick
-after time 100 exit
-set speed 100
+after time 150 exit
+set speed 300

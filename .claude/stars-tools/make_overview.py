@@ -32,7 +32,7 @@ def sheet(prefix,out,title,captions):
     W=cols*(tw+pad)+pad; H=head+rows*(th+cap+pad)+pad
     im=Image.new('RGB',(W,H),(14,16,30)); d=ImageDraw.Draw(im)
     d.text((pad,14),title,font=font(30,True),fill=(255,214,64))
-    for i in range(20):
+    for i in range(21):
         f=os.path.join(HERE,'shots','%s%02d.png'%(prefix,i))
         t=crop(f).resize((tw,th),Image.LANCZOS)
         x=pad+(i%cols)*(tw+pad); y=head+(i//cols)*(th+cap+pad)
@@ -48,5 +48,5 @@ def cap_levels(i):
 def cap_missions(i):
     l=LEVELS[i]
     return ['Level %d'%(i+1), l['t1'], l['t2'] or '-']
-sheet('pb','Overview-levels.png','Shooting Stars 2026 - the 20 levels',cap_levels)
-sheet('m','Overview-mission-screens.png','Shooting Stars 2026 - the 20 mission screens',cap_missions)
+sheet('pb','Overview-levels.png','Shooting Stars 2026 - the 21 levels',cap_levels)
+sheet('m','Overview-mission-screens.png','Shooting Stars 2026 - the 21 mission screens',cap_missions)

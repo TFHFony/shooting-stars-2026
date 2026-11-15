@@ -8,7 +8,7 @@ proc ss_tick {} {
   set st [peek 0xC3B5]; set lv [peek 0xC396]
   if {$st != $ss_last} { set ss_last $st; set ss_n 0 } else { incr ss_n }
   switch $st {
-    0 { if {$ss_n == 1} { poke 0xC3BA 0 }
+    0 { if {$ss_n == 1} { poke 0xC3BA 19 }
         if {$ss_n == 4} { ss_tap } }
     5 { if {$ss_n % 6 == 3} { ss_tap } }
     1 { if {$ss_n == 6} { ss_shot "m[format %02d $lv]" }

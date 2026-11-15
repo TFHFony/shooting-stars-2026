@@ -26,7 +26,8 @@ LEVELS=[
  L(bg=1,hue=3,n=15,t=65,spd=3.00,path=2,sh=1,rate=1.0,maxobj=3,sint=26,rule=3,bomb=50,mper=40,mmode=1,ice=0,good=0,bad=(0,3),quake=4,flags=1,t1="LEFT IS RIGHT!",t2="THE CONTROLS ARE REVERSED"),
  L(bg=2,hue=7,n=15,t=65,spd=3.00,path=2,sh=1,rate=1.0,maxobj=3,sint=26,rule=3,bomb=50,mper=40,mmode=1,ice=0,good=0,bad=(0,3),quake=0,flags=2,t1="EVERYTHING IS UPSIDE DOWN!",t2="THE STARS RISE FROM BELOW"),
  L(bg=3,hue=1,n=15,t=65,spd=3.00,path=2,sh=1,rate=1.0,maxobj=3,sint=26,rule=3,bomb=50,mper=40,mmode=1,ice=0,good=0,bad=(0,3),quake=0,flags=3,t1="UPSIDE DOWN AND REVERSED!",t2="NOW YOU STEER BACKWARDS"),
- L(bg=0,hue=4,n=12,t=70,spd=3.00,path=2,sh=1,rate=1.0,maxobj=3,sint=26,rule=3,bomb=50,mper=40,mmode=1,ice=0,good=0,bad=(0,3),quake=0,flags=6,t1="THE FINAL TEST!",t2="THE CONTROLS KEEP FLIPPING"),
+ L(bg=0,hue=4,n=12,t=70,spd=3.00,path=2,sh=1,rate=1.0,maxobj=3,sint=26,rule=3,bomb=50,mper=40,mmode=1,ice=0,good=0,bad=(0,3),quake=0,flags=6,t1="ALMOST AT THE END!",t2="THE CONTROLS KEEP FLIPPING"),
+ L(bg=2,hue=2,n=8,t=75,spd=3.00,path=2,sh=1,rate=1.0,maxobj=3,sint=26,rule=3,bomb=50,mper=40,mmode=1,ice=1,good=0,bad=(0,3),quake=0,flags=6,t1="THE FINAL TEST!",t2="NOW ALSO ON ICE"),
 ]
 def amp(l):
     return 0 if l['path']==0 else (127>>l['sh'] if l['path']==1 else 64>>l['sh'])

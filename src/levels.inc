@@ -160,7 +160,15 @@ LEVELS:
         DB 3,26,3,50,40,1,0,0,103,32
         DB 0,3,0,6
         DW LT19A,LT19B
-NUM_LEVELS EQU 20
+        ; level 21
+        DB 2,2,8,75
+        DW 768
+        DB 2,1
+        DW 256
+        DB 3,26,3,50,40,1,1,0,56,32
+        DB 0,3,0,6
+        DW LT20A,LT20B
+NUM_LEVELS EQU 21
 ; per level for 50 Hz: fall speed, phase rate (x1.2), spawn delay, morph period (frames x1.2)
 LEVELS50:
         DW 384,0
@@ -193,6 +201,8 @@ LEVELS50:
         DB 36,0
         DW 691,307
         DB 41,0
+        DW 922,307
+        DB 31,48
         DW 922,307
         DB 31,48
         DW 922,307
@@ -241,8 +251,10 @@ LT17A:  DB "EVERYTHING IS UPSIDE DOWN!",0
 LT17B:  DB "THE STARS RISE FROM BELOW",0
 LT18A:  DB "UPSIDE DOWN AND REVERSED!",0
 LT18B:  DB "NOW YOU STEER BACKWARDS",0
-LT19A:  DB "THE FINAL TEST!",0
+LT19A:  DB "ALMOST AT THE END!",0
 LT19B:  DB "THE CONTROLS KEEP FLIPPING",0
+LT20A:  DB "THE FINAL TEST!",0
+LT20B:  DB "NOW ALSO ON ICE",0
 SINE:
         DB 0,3,6,9,12,16,19,22,25,28,31,34,37,40,43,46
         DB 49,51,54,57,60,63,65,68,71,73,76,78,81,83,85,88

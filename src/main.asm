@@ -59,6 +59,8 @@ IN1:    LD      (HZLIM),A
         LD      (V_RND),HL
         XOR     A
         LD      (STARTLV),A
+        LD      (UDON),A
+        LD      (REVF),A
         LD      (ATT),A
         LD      (SONGON),A
         XOR     A
