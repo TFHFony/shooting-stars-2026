@@ -254,7 +254,7 @@ SSC_W:
         LD      C,$98
         OTIR
         RET
-COLTAB: DB      2,5,4,3         ; yellow, cyan, green, red
+COLTAB: DB      2,5,4,3,1       ; yellow, cyan, green, red, white (star core)
 
 ; cart colour tables (sprite 0 = rim+wheels, sprite 1 = body)
 SETUP_CART_COLS:

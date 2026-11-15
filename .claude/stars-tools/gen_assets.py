@@ -102,10 +102,10 @@ def main():
             o.write('        DB '+','.join(str(x) for x in row)+'\n')
         o.write('NUM_HUES EQU %d\n'%len(shifts))
     # sprites
-    def star(S=16):
+    def star(S=16,R=7.6,r=3.1):
         k=8; im=Image.new('L',(S*k,S*k),0); dr=ImageDraw.Draw(im)
         import math
-        cx,cy=S*k/2,S*k/2+0.3*k; R=7.6*k; r=3.1*k; pts=[]
+        cx,cy=S*k/2,S*k/2+0.3*k; R=R*k; r=r*k; pts=[]
         for i in range(10):
             a=-math.pi/2+i*math.pi/5; rad=R if i%2==0 else r
             pts.append((cx+rad*math.cos(a),cy+rad*math.sin(a)))
@@ -152,9 +152,9 @@ def main():
         '................',
         '................',
         '................'])
-    pats=[star(),bomb(),cart_front,cart_body]
+    pats=[star(),bomb(),cart_front,cart_body,star(16,4.3,1.9)]
     with open(os.path.join(SRC,'sprites.inc'),'w') as o:
-        o.write('; sprite patterns 16x16: star, bomb, cart front, cart body\nSPRITE_PATS:\n')
+        o.write('; sprite patterns 16x16: star, bomb, cart front, cart body, star core\nSPRITE_PATS:\n')
         for p in pats:
             left=[sum(p[y][x]<<(7-x) for x in range(8)) for y in range(16)]
             right=[sum(p[y][8+x]<<(7-x) for x in range(8)) for y in range(16)]

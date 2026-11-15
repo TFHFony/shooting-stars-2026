@@ -329,11 +329,14 @@ PLAY_LEVEL:
         XOR     A
         LD      (HUDDIRTY),A
         CALL    SPR_HIDE_ALL_SHADOW
-        LD      A,HIDEY
-        LD      (SPRSH+8),A
-        LD      (SPRSH+12),A
-        LD      (SPRSH+16),A
-        LD      (SPRSH+20),A
+        LD      HL,SPRSH+8              ; planes 2..9: cores and bodies of the 4 objects
+        LD      B,8
+PL_HS:  LD      (HL),HIDEY
+        INC     HL
+        INC     HL
+        INC     HL
+        INC     HL
+        DJNZ    PL_HS
         CALL    CART_SPRITES
         CALL    SPR_UPDATE
         CALL    SND_QUIET

@@ -338,9 +338,14 @@ SO_RR:  PUSH    BC
         LD      (IX+9),A
         ; colour table of this object's sprite
         LD      A,(TMPK)
-        ADD     A,2
+        ADD     A,6
         LD      B,(IX+7)
         LD      C,(IX+6)
+        CALL    SETSPRCOL
+        LD      A,(TMPK)                ; = 6+k
+        SUB     4
+        LD      B,0
+        LD      C,4                     ; white core of the star
         JP      SETSPRCOL
 
 ; UPDATE_OBJS: move, morph, collide and write the sprite shadow
@@ -423,7 +428,7 @@ UO_MSET:
         POP     BC
         PUSH    BC
         LD      A,C
-        ADD     A,2
+        ADD     A,6
         LD      B,(IX+7)
         LD      C,(IX+6)
         CALL    SETSPRCOL
@@ -489,8 +494,8 @@ UO_SHOW:
         POP     BC
         PUSH    BC
         LD      A,C
-        ADD     A,2
-        CALL    SHADOW_PTR              ; HL = SPRSH + A*4
+        ADD     A,6
+        CALL    SHADOW_PTR              ; HL = SPRSH + A*4  (star / bomb body)
         LD      A,(IX+3)
         DEC     A
         LD      (HL),A
@@ -502,8 +507,33 @@ UO_SHOW:
         ADD     A,A
         ADD     A,A
         LD      (HL),A
+        POP     BC
+        PUSH    BC
+        LD      A,C
+        ADD     A,2
+        CALL    SHADOW_PTR              ; the core sprite (stars only)
+        LD      A,(IX+7)
+        OR      A
+        JR      NZ,UO_NOCORE
+        LD      A,(IX+3)
+        DEC     A
+        LD      (HL),A
+        INC     HL
+        LD      A,(IX+9)
+        LD      (HL),A
+        INC     HL
+        LD      (HL),16                 ; pattern 4 = small star
+        JR      UO_NEXT
+UO_NOCORE:
+        LD      (HL),HIDEY
         JR      UO_NEXT
 UO_HIDE:
+        POP     BC
+        PUSH    BC
+        LD      A,C
+        ADD     A,6
+        CALL    SHADOW_PTR
+        LD      (HL),HIDEY
         POP     BC
         PUSH    BC
         LD      A,C
