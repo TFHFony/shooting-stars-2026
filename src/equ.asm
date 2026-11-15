@@ -118,6 +118,11 @@ V_FR    EQU VAR+93
 V_MAX   EQU VAR+95
 V_NMAX  EQU VAR+97
 V_SPR   EQU VAR+99      ; random spread of the spawn delay (16 at 60 Hz, 19 at 50 Hz)
+ATT     EQU VAR+101     ; 1 = attract mode (demo play: no game sounds, computer-steered cart)
+ATIDLE  EQU VAR+102     ; title idle timer: frames, seconds
+ATSEC   EQU VAR+103
+ATWT    EQU VAR+104     ; wander timer / direction of the demo cart
+ATWD    EQU VAR+105
 INTFR   EQU VAR+100     ; intro scroll fraction (50 Hz)
 SONGON  EQU VAR+85      ; title-screen song playing (player RAM is at $C400..$C43F)      ; first level of a new game (0; only changed by test scripts)
 

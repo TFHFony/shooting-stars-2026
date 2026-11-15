@@ -57,6 +57,13 @@ SFXD_OVER:
 
 ; SFX_PLAY: A = sound id
 SFX_PLAY:
+        PUSH    AF
+        LD      A,(ATT)
+        OR      A
+        JR      Z,SFP1
+        POP     AF                      ; demo: no game sounds
+        RET
+SFP1:   POP     AF
         ADD     A,A
         LD      L,A
         LD      H,0
@@ -132,6 +139,9 @@ SOUND_INIT:
         LD      A,7
         CALL    PSGW
 SND_QUIET:
+        LD      A,(ATT)
+        OR      A
+        RET     NZ                      ; demo: leave the title tune alone
         LD      E,0
         LD      A,8
         CALL    PSGW

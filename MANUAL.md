@@ -29,6 +29,8 @@ Put the cartridge in the MSX (or load the ROM in your emulator) and switch the c
 
 ![FONY presents](docs/intro.png)
 
+If you leave the title screen alone for about 30 seconds, a **demo** starts: the computer plays a random level while the title tune keeps playing (without game sounds). Press fire to stop the demo and start the game.
+
 ## Controls
 
 | Action | Keyboard | Joystick (port 1) |

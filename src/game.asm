@@ -660,6 +660,114 @@ WF2:    CALL    WAITVB
         JR      Z,WF2
         RET
 
+; WAIT_FIRE_T: like WAIT_FIRE for the title, but A = 1 after 30 s without fire (-> demo), A = 0 when fire pressed
+WAIT_FIRE_T:
+WT1:    CALL    WAITVB
+        CALL    SONG_UPDATE
+        CALL    SOUND_UPDATE
+        CALL    RAND8
+        CALL    READ_FIRE
+        OR      A
+        JR      NZ,WT1
+        LD      (ATIDLE),A
+        LD      (ATSEC),A
+WT2:    CALL    WAITVB
+        CALL    SONG_UPDATE
+        CALL    SOUND_UPDATE
+        CALL    RAND8
+        CALL    READ_FIRE
+        OR      A
+        JR      NZ,WT_FIRE
+        LD      A,(ATIDLE)
+        INC     A
+        LD      B,A
+        LD      A,(HZLIM)
+        CP      B
+        JR      NZ,WT3
+        LD      A,(ATSEC)
+        INC     A
+        LD      (ATSEC),A
+        CP      30
+        JR      NC,WT_TO
+        LD      B,0
+WT3:    LD      A,B
+        LD      (ATIDLE),A
+        JR      WT2
+WT_TO:  LD      A,1
+        RET
+WT_FIRE:
+        XOR     A
+        RET
+
+; ATT_AI: demo steering -> DIRV. Follows the lowest good star above the cart, wanders when there is none.
+; Returns A <> 0 when fire is pressed.
+ATT_AI:
+        CALL    READ_FIRE
+        OR      A
+        RET     NZ
+        LD      IX,OBJ
+        LD      B,4
+        LD      C,0                     ; best y (0 = none)
+        LD      H,0                     ; best x
+AI1:    LD      A,(IX+0)
+        OR      A
+        JR      Z,AI3
+        LD      A,(IX+7)
+        OR      A
+        JR      NZ,AI3                  ; bomb
+        LD      A,(LV_GOOD)
+        CP      (IX+6)
+        JR      NZ,AI3                  ; wrong colour right now
+        LD      A,(IX+3)
+        CP      CARTY
+        JR      NC,AI3                  ; already past the cart
+        CP      C
+        JR      C,AI3
+        LD      C,A
+        LD      H,(IX+9)
+AI3:    LD      DE,16
+        ADD     IX,DE
+        DJNZ    AI1
+        LD      A,C
+        OR      A
+        JR      Z,AI_WAN
+        LD      A,(CXH)
+        LD      C,A
+        LD      A,H
+        SUB     C
+        LD      B,A
+        ADD     A,5
+        CP      11
+        JR      C,AI_STOP               ; within 5 pixels: stand still
+        BIT     7,B
+        LD      A,2
+        JR      Z,AI_SET
+        LD      A,1
+AI_SET: LD      (DIRV),A
+        XOR     A
+        RET
+AI_STOP:
+        XOR     A
+        LD      (DIRV),A
+        RET
+AI_WAN: LD      A,(ATWT)
+        OR      A
+        JR      NZ,AI_W1
+        LD      A,45
+        CALL    RANDRANGE
+        ADD     A,15
+        LD      (ATWT),A
+        LD      A,3
+        CALL    RANDRANGE               ; 0 none, 1 left, 2 right
+        LD      (ATWD),A
+        JR      AI_W2
+AI_W1:  DEC     A
+        LD      (ATWT),A
+AI_W2:  LD      A,(ATWD)
+        LD      (DIRV),A
+        XOR     A
+        RET
+
 ; ---- level data ----
 LOAD_LEVEL:
         LD      HL,LEVELS

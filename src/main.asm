@@ -57,6 +57,8 @@ IN1:    LD      (HZLIM),A
         LD      (V_RND),HL
         XOR     A
         LD      (STARTLV),A
+        LD      (ATT),A
+        LD      (SONGON),A
         XOR     A
         LD      (SFXPTR),A
         LD      (SFXPTR+1),A
@@ -96,9 +98,16 @@ TITLE:
         LD      A,15
         CALL    PRINT_CENTER_SH
         CALL    DISP_ON
-        CALL    SONG_START
-        CALL    WAIT_FIRE
-        CALL    SONG_STOP
+        LD      A,(SONGON)
+        OR      A
+        CALL    Z,SONG_START            ; after a demo the tune just keeps playing
+        CALL    WAIT_FIRE_T
+        OR      A
+        JR      Z,TSTART
+        CALL    ATTRACT                 ; 30 s idle: demo level
+        JR      Z,TSTART                ; fire during the demo starts the game
+        JP      TITLE
+TSTART: CALL    SONG_STOP
         LD      A,(STARTLV)
         LD      (LEVEL),A
         LD      A,3
@@ -275,7 +284,24 @@ SETPAL_VICTORY:
         JP      SETPAL
 
 ; ------------------------------------------------------------
-; PLAY_LEVEL: RESULT = 0 won, 1 time up
+; ATTRACT: random level played by the computer, title tune keeps playing. Z on return = fire was pressed
+ATTRACT:
+        LD      A,NUM_LEVELS
+        CALL    RANDRANGE
+        LD      (LEVEL),A
+        LD      A,3
+        LD      (LIVES),A
+        LD      A,1
+        LD      (ATT),A
+        CALL    LOAD_LEVEL
+        CALL    PLAY_LEVEL
+        XOR     A
+        LD      (ATT),A
+        LD      A,(RESULT)
+        CP      2
+        RET
+; ------------------------------------------------------------
+; PLAY_LEVEL: RESULT = 0 won, 1 time up, 2 fire pressed during the demo
 PLAY_LEVEL:
         CALL    DISP_OFF
         CALL    FADE_BUILD
@@ -318,12 +344,23 @@ PLAY_LEVEL:
 PL_LOOP:
         CALL    WAITVB
         CALL    SPR_UPDATE
+        LD      A,(ATT)
+        OR      A
+        JR      Z,PL_NORM
+        CALL    SONG_UPDATE             ; demo: only the title tune, steered by the computer
+        CALL    ATT_AI
+        OR      A
+        JP      NZ,PL_FIRE
+        JR      PL_GO
+PL_NORM:
         CALL    SOUND_UPDATE
         CALL    READ_DIR
-        CALL    MOVE_CART
+PL_GO:  CALL    MOVE_CART
         CALL    CART_SPRITES
         CALL    UPDATE_OBJS
-        CALL    FALL_SOUND
+        LD      A,(ATT)
+        OR      A
+        CALL    Z,FALL_SOUND
         ; spawning
         LD      A,(SPAWNT)
         OR      A
@@ -393,6 +430,10 @@ PL_CK2:
         OR      A
         JP      NZ,PL_LOOP
         LD      A,1
+        LD      (RESULT),A
+        JR      PL_END
+PL_FIRE:
+        LD      A,2
         LD      (RESULT),A
         JR      PL_END
 PL_WON: XOR     A
