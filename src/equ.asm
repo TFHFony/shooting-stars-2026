@@ -123,6 +123,9 @@ ATIDLE  EQU VAR+102     ; title idle timer: frames, seconds
 ATSEC   EQU VAR+103
 ATWT    EQU VAR+104     ; wander timer / direction of the demo cart
 ATWD    EQU VAR+105
+ADJ0    EQU VAR+106     ; display adjust register R#18 as found at start-up
+QKT     EQU VAR+107     ; quake timer
+QKV     EQU VAR+108
 INTFR   EQU VAR+100     ; intro scroll fraction (50 Hz)
 SONGON  EQU VAR+85      ; title-screen song playing (player RAM is at $C400..$C43F)      ; first level of a new game (0; only changed by test scripts)
 
@@ -147,6 +150,7 @@ LV_REACH EQU LV+18
 LV_MARGIN EQU LV+19
 LV_BADSH EQU LV+20
 LV_BADCOL EQU LV+21
+LV_QUAKE EQU LV+22       ; spacequake strength (0 = none)
 LV_T1    EQU LV+24
 LV_T2    EQU LV+26
 LV_SIZE  EQU 28

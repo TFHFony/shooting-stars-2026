@@ -2,7 +2,9 @@
 import os, math
 HERE=os.path.dirname(os.path.abspath(__file__)); SRC=os.path.abspath(os.path.join(HERE,'..','..','src'))
 CARTY=184; CS=3.0; ICE_FACTOR=0.55; HUDBOT=12
-def L(**k): return k
+def L(**k):
+    k.setdefault('quake',0)
+    return k
 LEVELS=[
  L(bg=0,hue=0,n=5, t=25,spd=1.25,path=0,sh=0,rate=0.0,maxobj=1,sint=34,rule=0,bomb=0, mper=0, mmode=0,ice=0,good=0,bad=None, t1="CATCH THE FALLING STARS",t2="USE CURSORS OR JOYSTICK"),
  L(bg=1,hue=1,n=6, t=25,spd=1.50,path=1,sh=1,rate=0.8,maxobj=1,sint=32,rule=0,bomb=0, mper=0, mmode=0,ice=0,good=0,bad=None, t1="THE STARS START TO WAVE",t2=""),
@@ -15,7 +17,11 @@ LEVELS=[
  L(bg=0,hue=1,n=12,t=50,spd=2.50,path=2,sh=1,rate=1.0,maxobj=3,sint=30,rule=1,bomb=70,mper=0, mmode=0,ice=0,good=0,bad=(1,3),t1="FAST ZIGZAG AND BOMBS",t2=""),
  L(bg=1,hue=2,n=10,t=60,spd=2.00,path=1,sh=2,rate=1.0,maxobj=2,sint=36,rule=2,bomb=0, mper=70,mmode=2,ice=0,good=2,bad=(0,0),t1="STARS CHANGE COLOUR",t2="CATCH THEM WHEN GREEN"),
  L(bg=2,hue=3,n=14,t=45,spd=2.75,path=1,sh=1,rate=0.9,maxobj=3,sint=30,rule=1,bomb=60,mper=0, mmode=0,ice=1,good=0,bad=(1,3),t1="ICE, BOMBS AND SPEED",t2=""),
- L(bg=3,hue=4,n=15,t=60,spd=3.00,path=2,sh=1,rate=1.0,maxobj=3,sint=26,rule=3,bomb=50,mper=40,mmode=1,ice=0,good=0,bad=(0,3),t1="THE FINAL TEST!",t2="GOOD LUCK"),
+ L(bg=3,hue=4,n=15,t=60,spd=3.00,path=2,sh=1,rate=1.0,maxobj=3,sint=26,rule=3,bomb=50,mper=40,mmode=1,ice=0,good=0,bad=(0,3),t1="FAST AND TRICKY",t2="KEEP YOUR EYES OPEN"),
+ L(bg=0,hue=6,n=10,t=45,spd=2.00,path=1,sh=2,rate=1.0,maxobj=2,sint=36,rule=0,bomb=0, mper=0, mmode=0,ice=0,good=0,bad=None, quake=2,t1="SPACEQUAKE!",t2="THE WHOLE SCREEN SHAKES"),
+ L(bg=1,hue=7,n=12,t=50,spd=2.50,path=2,sh=1,rate=1.0,maxobj=3,sint=30,rule=1,bomb=60,mper=0, mmode=0,ice=0,good=0,bad=(1,3),quake=3,t1="QUAKE AND BOMBS",t2="STEADY NOW"),
+ L(bg=2,hue=0,n=12,t=55,spd=2.25,path=1,sh=2,rate=1.0,maxobj=2,sint=34,rule=1,bomb=50,mper=0, mmode=0,ice=1,good=0,bad=(1,3),quake=2,t1="ICE AND QUAKE",t2="HOLD ON TIGHT"),
+ L(bg=3,hue=5,n=15,t=65,spd=3.00,path=2,sh=1,rate=1.0,maxobj=3,sint=26,rule=3,bomb=50,mper=40,mmode=1,ice=0,good=0,bad=(0,3),quake=4,t1="THE FINAL TEST!",t2="GOOD LUCK"),
 ]
 def amp(l):
     return 0 if l['path']==0 else (127>>l['sh'] if l['path']==1 else 64>>l['sh'])
@@ -44,7 +50,7 @@ def main():
         out.append('        DB %d,%d'%(l['path'],l['sh']))
         out.append('        DW %d'%rate)
         out.append('        DB %d,%d,%d,%d,%d,%d,%d,%d,%d,%d'%(l['maxobj'],l['sint'],l['rule'],l['bomb'],l['mper'],l['mmode'],l['ice'],l['good'],reach,amp(l)))
-        out.append('        DB %d,%d,0,0'%(bs,bc))
+        out.append('        DB %d,%d,%d,0'%(bs,bc,l['quake']))
         out.append('        DW LT%dA,LT%dB'%(i,i))
         strs.append('LT%dA:  DB "%s",0\nLT%dB:  DB "%s",0'%(i,l['t1'],i,l['t2']))
     out.append('NUM_LEVELS EQU %d'%len(LEVELS))

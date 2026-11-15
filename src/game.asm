@@ -798,6 +798,84 @@ AI_W2:  LD      A,(ATWD)
         XOR     A
         RET
 
+; ---- spacequake ----
+; QRND: A = amplitude -> A = random -amp..+amp
+QRND:
+        PUSH    AF
+        ADD     A,A
+        INC     A
+        CALL    RANDRANGE
+        POP     BC
+        SUB     B
+        RET
+; QUAKE_STEP: every 0.1 s a new random shake of the display (R#18 = start-up value + offsets, vertical +-q,
+; horizontal +-q/2) and a random push of the cart (+-q px). Runs in DI right after the frame interrupt.
+QUAKE_STEP:
+        LD      A,(LV_QUAKE)
+        OR      A
+        RET     Z
+        LD      A,(QKT)
+        DEC     A
+        LD      (QKT),A
+        RET     NZ
+        LD      A,(HZLIM)
+        CP      60
+        LD      A,6
+        JR      Z,QK1
+        LD      A,5
+QK1:    LD      (QKT),A
+        LD      A,(LV_QUAKE)
+        CALL    QRND                    ; vertical offset
+        LD      B,A
+        LD      A,(ADJ0)
+        RRCA
+        RRCA
+        RRCA
+        RRCA
+        ADD     A,B
+        AND     15
+        RLCA
+        RLCA
+        RLCA
+        RLCA
+        LD      (QKV),A
+        LD      A,(LV_QUAKE)
+        SRL     A
+        CALL    QRND                    ; horizontal offset
+        LD      B,A
+        LD      A,(ADJ0)
+        ADD     A,B
+        AND     15
+        LD      B,A
+        LD      A,(QKV)
+        OR      B
+        LD      B,A
+        LD      C,18
+        CALL    VDPW
+        LD      A,(LV_QUAKE)
+        CALL    QRND                    ; push the cart
+        LD      B,A
+        LD      A,(CXH)
+        BIT     7,B
+        JR      NZ,QK_NEG
+        ADD     A,B
+        JR      C,QK_HI
+        CP      241
+        JR      C,QK_ST
+QK_HI:  LD      A,240
+        JR      QK_ST
+QK_NEG: ADD     A,B
+        JR      C,QK_ST
+        XOR     A
+QK_ST:  LD      (CXH),A
+        RET
+; QUAKE_END: R#18 back to the value found at start-up
+QUAKE_END:
+        LD      A,(ADJ0)
+        LD      B,A
+        LD      C,18
+        JP      VDPW
+
 ; ---- level data ----
 LOAD_LEVEL:
         LD      HL,LEVELS

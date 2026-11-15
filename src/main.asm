@@ -12,6 +12,8 @@
 INIT:
         DI
         LD      SP,$F300
+        LD      A,($FFF1)               ; BIOS shadow of R#18 (display adjust): restored after every quake level
+        LD      (ADJ0),A
         CALL    SETP2
         XOR     A
         LD      (BANK1),A
@@ -304,6 +306,8 @@ ATTRACT:
 ; PLAY_LEVEL: RESULT = 0 won, 1 time up, 2 fire pressed during the demo
 PLAY_LEVEL:
         CALL    DISP_OFF
+        LD      A,1
+        LD      (QKT),A                 ; first quake step at once
         CALL    FADE_BUILD
         LD      D,0
         CALL    FADE_SET                ; palette black: the level fades in
@@ -358,7 +362,8 @@ PL_LOOP:
 PL_NORM:
         CALL    SOUND_UPDATE
         CALL    READ_DIR
-PL_GO:  CALL    MOVE_CART
+PL_GO:  CALL    QUAKE_STEP
+        CALL    MOVE_CART
         CALL    CART_SPRITES
         CALL    UPDATE_OBJS
         LD      A,(ATT)
@@ -441,7 +446,8 @@ PL_FIRE:
         JR      PL_END
 PL_WON: XOR     A
         LD      (RESULT),A
-PL_END: CALL    SND_QUIET
+PL_END: CALL    QUAKE_END
+        CALL    SND_QUIET
         XOR     A
         CALL    SET_BORDER
         RET

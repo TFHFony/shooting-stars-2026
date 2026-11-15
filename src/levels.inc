@@ -96,7 +96,39 @@ LEVELS:
         DB 3,26,3,50,40,1,0,0,103,32
         DB 0,3,0,0
         DW LT11A,LT11B
-NUM_LEVELS EQU 12
+        ; level 13
+        DB 0,6,10,45
+        DW 512
+        DB 1,2
+        DW 256
+        DB 2,36,0,0,0,0,0,0,154,31
+        DB 0,255,2,0
+        DW LT12A,LT12B
+        ; level 14
+        DB 1,7,12,50
+        DW 640
+        DB 2,1
+        DW 256
+        DB 3,30,1,60,0,0,0,0,123,32
+        DB 1,3,3,0
+        DW LT13A,LT13B
+        ; level 15
+        DB 2,0,12,55
+        DW 576
+        DB 1,2
+        DW 256
+        DB 2,34,1,50,0,0,1,0,75,31
+        DB 1,3,2,0
+        DW LT14A,LT14B
+        ; level 16
+        DB 3,5,15,65
+        DW 768
+        DB 2,1
+        DW 256
+        DB 3,26,3,50,40,1,0,0,103,32
+        DB 0,3,4,0
+        DW LT15A,LT15B
+NUM_LEVELS EQU 16
 ; per level for 50 Hz: fall speed, phase rate (x1.2), spawn delay, morph period (frames x1.2)
 LEVELS50:
         DW 384,0
@@ -123,6 +155,14 @@ LEVELS50:
         DB 36,0
         DW 922,307
         DB 31,48
+        DW 614,307
+        DB 43,0
+        DW 768,307
+        DB 36,0
+        DW 691,307
+        DB 41,0
+        DW 922,307
+        DB 31,48
 LT0A:  DB "CATCH THE FALLING STARS",0
 LT0B:  DB "USE CURSORS OR JOYSTICK",0
 LT1A:  DB "THE STARS START TO WAVE",0
@@ -145,8 +185,16 @@ LT9A:  DB "STARS CHANGE COLOUR",0
 LT9B:  DB "CATCH THEM WHEN GREEN",0
 LT10A:  DB "ICE, BOMBS AND SPEED",0
 LT10B:  DB "",0
-LT11A:  DB "THE FINAL TEST!",0
-LT11B:  DB "GOOD LUCK",0
+LT11A:  DB "FAST AND TRICKY",0
+LT11B:  DB "KEEP YOUR EYES OPEN",0
+LT12A:  DB "SPACEQUAKE!",0
+LT12B:  DB "THE WHOLE SCREEN SHAKES",0
+LT13A:  DB "QUAKE AND BOMBS",0
+LT13B:  DB "STEADY NOW",0
+LT14A:  DB "ICE AND QUAKE",0
+LT14B:  DB "HOLD ON TIGHT",0
+LT15A:  DB "THE FINAL TEST!",0
+LT15B:  DB "GOOD LUCK",0
 SINE:
         DB 0,3,6,9,12,16,19,22,25,28,31,34,37,40,43,46
         DB 49,51,54,57,60,63,65,68,71,73,76,78,81,83,85,88

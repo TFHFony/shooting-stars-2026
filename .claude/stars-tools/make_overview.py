@@ -15,6 +15,7 @@ def special(l):
     s=[]
     if l['ice']: s.append('ice: the craft slides')
     if l['bomb']: s.append('bombs %d%%'%round(l['bomb']*100/256))
+    if l['quake']: s.append('spacequake %d'%l['quake'])
     if l['rule']==2: s.append('only %s stars count'%['yellow','cyan','green'][l['good']])
     if l['mmode']==1: s.append('stars switch yellow/red')
     if l['mmode']==2: s.append('stars change colour')
@@ -24,11 +25,11 @@ def crop(f):
     return im.crop((int(w*0.04),int(h*0.055),int(w*0.96),int(h*0.945)))
 def sheet(prefix,out,title,captions):
     cols,tw,th=3,480,330; cap=78; pad=14; head=60
-    rows=4
+    rows=6
     W=cols*(tw+pad)+pad; H=head+rows*(th+cap+pad)+pad
     im=Image.new('RGB',(W,H),(14,16,30)); d=ImageDraw.Draw(im)
     d.text((pad,14),title,font=font(30,True),fill=(255,214,64))
-    for i in range(12):
+    for i in range(16):
         f=os.path.join(HERE,'shots','%s%02d.png'%(prefix,i))
         t=crop(f).resize((tw,th),Image.LANCZOS)
         x=pad+(i%cols)*(tw+pad); y=head+(i//cols)*(th+cap+pad)
@@ -44,5 +45,5 @@ def cap_levels(i):
 def cap_missions(i):
     l=LEVELS[i]
     return ['Level %d'%(i+1), l['t1'], l['t2'] or '-']
-sheet('pb','Overview-levels.png','Shooting Stars 2026 - the 12 levels',cap_levels)
-sheet('m','Overview-mission-screens.png','Shooting Stars 2026 - the 12 mission screens',cap_missions)
+sheet('pb','Overview-levels.png','Shooting Stars 2026 - the 16 levels',cap_levels)
+sheet('m','Overview-mission-screens.png','Shooting Stars 2026 - the 16 mission screens',cap_missions)

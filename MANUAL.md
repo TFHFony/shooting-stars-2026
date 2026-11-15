@@ -7,7 +7,7 @@ A game for the MSX2 by **FONY**.
 ## What is it about?
 
 Stars fall down from space. You steer a small spacecraft and catch them in its dish.
-Each of the **12 levels** gives you a mission: catch a number of stars within a time limit.
+Each of the **16 levels** gives you a mission: catch a number of stars within a time limit.
 It gets harder from level to level: the stars fall faster, wave or zigzag on their way down, more of them fall at the same time,
 and bombs and stars of the wrong colour show up that you must **not** catch.
 
@@ -66,7 +66,7 @@ During the game you see at the top:
 If you catch enough stars in time, the level is complete and you move on to the next one.
 If time runs out you lose a life and try the same level again. If you lose all your lives it is **game over** and you start again from the beginning.
 
-### The 12 levels
+### The 16 levels
 
 | Level | What is special? |
 |---|---|
@@ -81,7 +81,11 @@ If time runs out you lose a life and try the same level again. If you lose all y
 | 9 | Fast zigzag and bombs. |
 | 10 | The stars change colour. Catch them at the moment they are **green**. |
 | 11 | Ice, bombs and high speed. |
-| 12 | The final test. |
+| 12 | Fast zigzag, bombs and colour changes. |
+| 13 | **Spacequake!** The whole screen shakes and the quake also pushes your craft around. |
+| 14 | Quake, bombs and zigzag stars. |
+| 15 | Quake on the ice. Hold on tight. |
+| 16 | The final test: everything at once. |
 
 All mission screens:
 
@@ -93,7 +97,7 @@ And a look at every level:
 
 ## You win!
 
-Complete level 12 and you get a special end screen with a spacecraft, a pile of caught stars and a victory tune.
+Complete level 16 and you get a special end screen with a spacecraft, a pile of caught stars and a victory tune.
 Press fire to return to the title screen.
 
 ![Win screen](docs/win.png)
