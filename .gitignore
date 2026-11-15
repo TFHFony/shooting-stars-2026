@@ -64,3 +64,13 @@ __pycache__/
 /introsong/player.inc
 /introsong/intro.asm
 /introsong/chords.inc
+/LongSongs.rom
+/longsong/*.log
+/longsong/*.bin
+/longsong/*.lst
+/longsong/*.sym
+/longsong/player.inc
+/longsong/long.asm
+/longsong/chords.inc
+/longsong/songs.inc
+/longsong/t_*.tcl

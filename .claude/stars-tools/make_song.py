@@ -8,7 +8,7 @@
 #
 # `python make_song.py` writes src/song.asm: player + title tune (version 1 of introsong/songs.inc) + win tune
 # (version 2 of winsong/songs.inc). winsong/gen_player.py uses player_module() for the 4-version test ROM.
-import os,re
+import os,re,sys
 HERE=os.path.dirname(os.path.abspath(__file__)); ROOT=os.path.abspath(os.path.join(HERE,'..','..')); SRC=os.path.join(ROOT,'src')
 FR=1789773
 
@@ -268,10 +268,17 @@ def intro_tune(which=1):
     b=s.index(nxt) if nxt in s else s.index('SONGTAB')
     return s[a:b].replace('INTRO%d'%which,'TITLE')       # label and the loop address
 
+def long_title():
+    sys.path.insert(0,os.path.join(ROOT,'longsong'))
+    import make_long
+    return make_long.game_tune(open(os.path.join(ROOT,'winsong','chords.inc')).read())
+
 if __name__=='__main__':
     chords=open(os.path.join(ROOT,'winsong','chords.inc')).read()
-    extra=('; title tune (version 1 of introsong/: the original "Star Run" with a fast arpeggio, loops forever)\n'
-           +intro_tune(1)+'\n'+notes_text()+'\n'+chords+'\n; win tune (version 2 of winsong/, "intro style")\n'+win_tune(2))
+    title,xchords=long_title()
+    NL=chr(10)
+    extra=('; title tune (version 2 of longsong/: the Star Run tune, repeated a semitone higher, loops forever)'+NL
+           +title+NL+notes_text()+NL+chords+xchords+NL+'; win tune (version 2 of winsong/, intro style)'+NL+win_tune(2))
     out=player_module(extra)
     open(os.path.join(SRC,'song.asm'),'w').write(out)
     print('song.asm written',len(out),'chars')

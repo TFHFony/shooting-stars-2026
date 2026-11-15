@@ -23,7 +23,7 @@ python build.py
 ```
 
 This produces `ShootingStars2026.rom`. The build script first regenerates the level table and the title and win tunes
-(from the `introsong` and `winsong` folders) and then assembles the code in `src/`. The pictures are only recompressed
+(from the `longsong` and `winsong` folders) and then assembles the code in `src/`. The pictures are only recompressed
 when `src/gfx.bin` is missing or when you run `python build.py --assets`.
 
 To run the ROM in openMSX, for example:
@@ -40,6 +40,7 @@ openmsx -machine Panasonic_FS-A1 -cart ShootingStars2026.rom -romtype ASCII16
 | `Current/` | Original pictures from the BASIC version (backgrounds, logo, FONY) |
 | `starsong/` | The original tune "Star Run": the replay routine (`star.asm`), note writer (`make.py`) and `song.inc`. The game's player is built from `star.asm` |
 | `introsong/` | Four looping title-tune versions with a fast arpeggio (version 1 is used in the game) and a small test ROM to listen to them |
+| `longsong/` | Four longer looping versions of the title tune (repeat in another key or mode) and a 32 KB test ROM to listen to them; version 2 (repeat a semitone higher) is the title tune of the game |
 | `winsong/` | Win tune: generator for four candidate versions (version 2, "intro style", is used in the game) and a small test ROM to listen to them |
 | `docs/` | Screenshots used in the manual |
 | `.claude/stars-tools/` | Helper scripts: picture compression, levels, font, intro and win screen, tests |
