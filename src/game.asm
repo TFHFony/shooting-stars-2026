@@ -73,7 +73,15 @@ READ_DIR:
         CP      3
         JR      NZ,RD1
         XOR     A
-RD1:    LD      (DIRV),A
+RD1:    LD      B,A
+        LD      A,(REVF)
+        OR      A
+        LD      A,B
+        JR      Z,RD2
+        OR      A
+        JR      Z,RD2
+        XOR     3                       ; level 17: left is right
+RD2:    LD      (DIRV),A
         RET
 DIR_CLASS:
         LD      E,A
@@ -182,12 +190,28 @@ SCMP:
         POP     HL
         RET
 
+; YDISP: A = logical top y -> A = sprite attribute Y (normal: y-1, upside down: 207-y)
+YDISP:
+        LD      B,A
+        LD      A,(UDON)
+        OR      A
+        LD      A,B
+        JR      NZ,YD1
+        DEC     A
+        RET
+YD1:    LD      A,207
+        SUB     B
+        RET
+
 ; cart sprites into the shadow table
 CART_SPRITES:
+        LD      A,CARTY
+        CALL    YDISP
+        LD      C,A
         LD      A,(CXH)
         LD      B,A
         LD      HL,SPRSH
-        LD      (HL),CARTY-1
+        LD      (HL),C
         INC     HL
         LD      (HL),B
         INC     HL
@@ -195,7 +219,7 @@ CART_SPRITES:
         INC     HL
         LD      (HL),0
         INC     HL
-        LD      (HL),CARTY-1
+        LD      (HL),C
         INC     HL
         LD      (HL),B
         INC     HL
@@ -234,7 +258,14 @@ SO_FREE:
         LD      (TMPK),A
         LD      (IX+0),1
         LD      (IX+2),0
-        LD      (IX+3),HUDH
+        LD      A,HUDH
+        LD      B,A
+        LD      A,(UDON)
+        OR      A
+        LD      A,B
+        JR      Z,SO_Y
+        XOR     A                       ; upside down: rise from just below the bottom edge
+SO_Y:   LD      (IX+3),A
         LD      (IX+4),0
         LD      (IX+5),0
         LD      A,(LV_MORPHP)
@@ -483,12 +514,20 @@ UO_BS:  CALL    SFX_PLAY
         OR      1
         LD      (HUDDIRTY),A
 UO_KILL:
+        CALL    STAR_GONE
         LD      (IX+0),0
         JR      UO_HIDE
 UO_NOHIT:
+        LD      A,(UDON)
+        OR      A
+        LD      A,206
+        JR      Z,UO_LIM
+        LD      A,197                   ; upside down: gone before it reaches the HUD
+UO_LIM: LD      B,A
         LD      A,(IX+3)
-        CP      206
+        CP      B
         JR      C,UO_SHOW
+        CALL    STAR_GONE
         LD      (IX+0),0
         JR      UO_HIDE
 UO_SHOW:
@@ -498,8 +537,10 @@ UO_SHOW:
         LD      A,C
         ADD     A,6
         CALL    SHADOW_PTR              ; HL = SPRSH + A*4  (star / bomb body)
+        PUSH    HL
         LD      A,(IX+3)
-        DEC     A
+        CALL    YDISP
+        POP     HL
         LD      (HL),A
         INC     HL
         LD      A,(IX+9)
@@ -517,8 +558,10 @@ UO_SHOW:
         LD      A,(IX+7)
         OR      A
         JR      NZ,UO_NOCORE
+        PUSH    HL
         LD      A,(IX+3)
-        DEC     A
+        CALL    YDISP
+        POP     HL
         LD      (HL),A
         INC     HL
         LD      A,(IX+9)
@@ -550,6 +593,19 @@ UO_NEXT:
         DEC     B
         JP      NZ,UO_LP
         RET
+
+; STAR_GONE: a star (caught or fallen past) is gone; on level 20 that flips the controls
+STAR_GONE:
+        LD      A,(IX+7)
+        OR      A
+        RET     NZ                      ; bombs do not count
+        LD      A,(LV_FLAGS)
+        AND     4
+        RET     Z
+        LD      A,(REVF)
+        XOR     1
+        LD      (REVF),A
+        JP      SETUP_CART_COLS         ; yellow <-> red cart
 
 SHADOW_PTR:                             ; A = sprite number -> HL = SPRSH + 4*A
         LD      L,A

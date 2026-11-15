@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Level teksten</title>
+<style>
+:root{--bg:#f4f5f8;--card:#fff;--ink:#1c2030;--mute:#6a7088;--line:#d9dce8;--ok:#1d8a4a;--okbg:#e4f5ea;--no:#c2371f;--nobg:#fbe9e5;--acc:#2f5bd8}
+@media (prefers-color-scheme:dark){:root{--bg:#14161f;--card:#1e2130;--ink:#e8eaf4;--mute:#98a0bd;--line:#31364d;--ok:#52d08a;--okbg:#17332a;--no:#ff8a72;--nobg:#3a2321;--acc:#7da0ff}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,Segoe UI,sans-serif}
+header{position:sticky;top:0;z-index:5;background:var(--card);border-bottom:1px solid var(--line);padding:12px 16px}
+header h1{margin:0 0 4px;font-size:20px}
+.sum{display:flex;gap:14px;flex-wrap:wrap;color:var(--mute);font-size:14px}
+.sum b{color:var(--ink)}
+main{max-width:860px;margin:0 auto;padding:16px;display:grid;gap:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px 16px;border-left:6px solid var(--line)}
+.card.ok{border-left-color:var(--ok)}.card.no{border-left-color:var(--no)}
+.top{display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap}
+.top h2{margin:0;font-size:17px}.meta{color:var(--mute);font-size:13px}
+canvas{display:block;image-rendering:pixelated;background:#23234b;border:2px solid #6a6a7a;margin:10px 0;max-width:100%;height:auto}
+.btns{display:flex;gap:8px;flex-wrap:wrap}
+button{font:inherit;padding:7px 14px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+button.ok.on{background:var(--okbg);border-color:var(--ok);color:var(--ok);font-weight:600}
+button.no.on{background:var(--nobg);border-color:var(--no);color:var(--no);font-weight:600}
+.alt{margin-top:10px;display:grid;gap:8px}
+.alt[hidden]{display:none}
+.alt label{font-size:13px;color:var(--mute)}
+.row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+input[type=text]{font:18px/1.2 "Courier New",Consolas,monospace;width:calc(26ch + 24px);padding:6px 10px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink);letter-spacing:0}
+input[type=text]:focus{outline:2px solid var(--acc);outline-offset:1px}
+.cnt{font-size:12px;color:var(--mute);min-width:42px}
+.hint{color:var(--mute);font-size:14px;margin:0 0 4px}
+.saved{font-size:13px;color:var(--mute)}
+</style>
+</head>
+<body>
+<header>
+  <h1>Shooting Stars 2026 – teksten voor de level-uitleg</h1>
+  <div class="sum"><span>Goedgekeurd: <b id="sOk">0</b></span><span>Afgekeurd: <b id="sNo">0</b></span><span>Open: <b id="sOpen">16</b></span><span class="saved" id="saved"></span></div>
+</header>
+<main>
+  <p class="hint">Elke regel mag maximaal 26 tekens zijn: dat past precies op één regel in het level-uitleg-scherm. Alleen hoofdletters, cijfers en leestekens (het lettertype van het spel kent geen kleine letters). Het voorbeeld hieronder toont de regels in het echte lettertype. Keuzes worden meteen opgeslagen.</p>
+  <div id="list"></div>
+</main>
+<script>
+const LEVELS=/*LEVELS*/[];
+const FONT=/*FONT*/[];
+const MAX=26;
+let state={};   // level -> {status:'ok'|'no'|'', a1:'', a2:''}
+const $=s=>document.querySelector(s);
+
+function drawLines(cv,l1,l2){
+  const W=212,H=26,S=3;
+  cv.width=W*S;cv.height=H*S;
+  const x=cv.getContext('2d');x.fillStyle='#23234b';x.fillRect(0,0,cv.width,cv.height);
+  [[l1,2],[l2,14]].forEach(([t,y])=>{
+    const x0=Math.floor((W-t.length*8)/2);
+    for(let i=0;i<t.length;i++){
+      const c=t.charCodeAt(i)-32; if(c<0||c>63)continue;
+      for(let r=0;r<8;r++){const g=FONT[c*8+r];for(let b=0;b<8;b++)if(g&(0x80>>b)){
+        const px=(x0+i*8+b)*S,py=(y+r)*S;
+        x.fillStyle='#0a0a28';x.fillRect(px+S,py+S,S,S);}}
+      for(let r=0;r<8;r++){const g=FONT[c*8+r];for(let b=0;b<8;b++)if(g&(0x80>>b)){
+        x.fillStyle=r<4?'#ebf0ff':'#1ea0f0';x.fillRect((x0+i*8+b)*S,(y+r)*S,S,S);}}
+    }
+  });
+}
+function clean(v){return v.toUpperCase().replace(/[^ -_]/g,'').slice(0,MAX)}
+
+function save(){
+  localStorage.setItem('stars-texts',JSON.stringify(state));
+  fetch('/api/save',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({levels:LEVELS.map(l=>({level:l.level,current:[l.t1,l.t2],status:(state[l.level]||{}).status||'open',alternative:((state[l.level]||{}).status==='no')?[(state[l.level]||{}).a1||'',(state[l.level]||{}).a2||'']:null}))})})
+   .then(()=>{$('#saved').textContent='Opgeslagen '+new Date().toLocaleTimeString()}).catch(()=>{$('#saved').textContent='Opslaan op de server mislukt (wel lokaal bewaard)'});
+  summary();
+}
+function summary(){
+  let ok=0,no=0;LEVELS.forEach(l=>{const s=(state[l.level]||{}).status;if(s==='ok')ok++;if(s==='no')no++});
+  $('#sOk').textContent=ok;$('#sNo').textContent=no;$('#sOpen').textContent=LEVELS.length-ok-no;
+}
+function build(){
+  const list=$('#list');list.innerHTML='';
+  LEVELS.forEach(l=>{
+    const st=state[l.level]=state[l.level]||{status:'',a1:l.t1,a2:l.t2};
+    if(st.a1===undefined){st.a1=l.t1;st.a2=l.t2}
+    const c=document.createElement('section');c.className='card';
+    c.innerHTML=`<div class="top"><h2>Level ${l.level}</h2><span class="meta">${l.stars} sterren · ${l.time} seconden</span></div>
+    <div class="meta">Huidige tekst</div><canvas class="cur"></canvas>
+    <div class="btns"><button class="ok">Goedkeuren</button><button class="no">Afkeuren</button></div>
+    <div class="alt" hidden>
+      <label>Alternatieve tekst (regel 1, max ${MAX} tekens)</label>
+      <div class="row"><input type="text" class="a1" maxlength="${MAX}" spellcheck="false" autocomplete="off"><span class="cnt c1"></span></div>
+      <label>Regel 2 (mag leeg blijven)</label>
+      <div class="row"><input type="text" class="a2" maxlength="${MAX}" spellcheck="false" autocomplete="off"><span class="cnt c2"></span></div>
+      <div class="meta">Voorbeeld van je alternatief</div><canvas class="prev"></canvas>
+    </div>`;
+    list.appendChild(c);
+    const bo=c.querySelector('button.ok'),bn=c.querySelector('button.no'),alt=c.querySelector('.alt');
+    const a1=c.querySelector('.a1'),a2=c.querySelector('.a2'),pv=c.querySelector('.prev');
+    drawLines(c.querySelector('.cur'),l.t1,l.t2);
+    function render(){
+      c.classList.toggle('ok',st.status==='ok');c.classList.toggle('no',st.status==='no');
+      bo.classList.toggle('on',st.status==='ok');bn.classList.toggle('on',st.status==='no');
+      alt.hidden=st.status!=='no';
+      a1.value=st.a1;a2.value=st.a2;
+      c.querySelector('.c1').textContent=st.a1.length+'/'+MAX;c.querySelector('.c2').textContent=st.a2.length+'/'+MAX;
+      drawLines(pv,st.a1,st.a2);
+    }
+    bo.onclick=()=>{st.status=st.status==='ok'?'':'ok';render();save()};
+    bn.onclick=()=>{st.status=st.status==='no'?'':'no';render();save();if(st.status==='no')a1.focus()};
+    [[a1,'a1'],[a2,'a2']].forEach(([el,k])=>el.addEventListener('input',()=>{
+      const p=el.selectionStart;st[k]=clean(el.value);el.value=st[k];el.setSelectionRange(p,p);
+      c.querySelector('.c'+k[1]).textContent=st[k].length+'/'+MAX;drawLines(pv,st.a1,st.a2);save();}));
+    render();
+  });
+  summary();
+}
+(async()=>{
+  try{const r=await fetch('/api/load');const d=await r.json();
+    if(d.levels)d.levels.forEach(x=>{const l=LEVELS.find(q=>q.level===x.level);if(!l)return;
+      state[x.level]={status:x.status==='open'?'':x.status,a1:x.alternative?x.alternative[0]:l.t1,a2:x.alternative?x.alternative[1]:l.t2}});
+  }catch(e){}
+  if(!Object.keys(state).length){try{state=JSON.parse(localStorage.getItem('stars-texts')||'{}')}catch(e){}}
+  build();
+})();
+</script>
+</body>
+</html>

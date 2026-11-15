@@ -97,7 +97,7 @@ LEVELS:
         DB 0,3,0,0
         DW LT11A,LT11B
         ; level 13
-        DB 0,6,10,25
+        DB 0,6,20,25
         DW 512
         DB 1,2
         DW 256
@@ -105,7 +105,7 @@ LEVELS:
         DB 0,255,2,0
         DW LT12A,LT12B
         ; level 14
-        DB 1,7,12,30
+        DB 1,7,22,30
         DW 640
         DB 2,1
         DW 256
@@ -113,7 +113,7 @@ LEVELS:
         DB 1,3,3,0
         DW LT13A,LT13B
         ; level 15
-        DB 2,0,12,40
+        DB 2,0,15,40
         DW 576
         DB 1,2
         DW 256
@@ -128,7 +128,39 @@ LEVELS:
         DB 3,26,3,50,40,1,0,0,103,32
         DB 0,3,4,0
         DW LT15A,LT15B
-NUM_LEVELS EQU 16
+        ; level 17
+        DB 1,3,15,65
+        DW 768
+        DB 2,1
+        DW 256
+        DB 3,26,3,50,40,1,0,0,103,32
+        DB 0,3,4,1
+        DW LT16A,LT16B
+        ; level 18
+        DB 2,7,15,65
+        DW 768
+        DB 2,1
+        DW 256
+        DB 3,26,3,50,40,1,0,0,103,32
+        DB 0,3,0,2
+        DW LT17A,LT17B
+        ; level 19
+        DB 3,1,15,65
+        DW 768
+        DB 2,1
+        DW 256
+        DB 3,26,3,50,40,1,0,0,103,32
+        DB 0,3,0,3
+        DW LT18A,LT18B
+        ; level 20
+        DB 0,4,12,70
+        DW 768
+        DB 2,1
+        DW 256
+        DB 3,26,3,50,40,1,0,0,103,32
+        DB 0,3,0,6
+        DW LT19A,LT19B
+NUM_LEVELS EQU 20
 ; per level for 50 Hz: fall speed, phase rate (x1.2), spawn delay, morph period (frames x1.2)
 LEVELS50:
         DW 384,0
@@ -163,6 +195,14 @@ LEVELS50:
         DB 41,0
         DW 922,307
         DB 31,48
+        DW 922,307
+        DB 31,48
+        DW 922,307
+        DB 31,48
+        DW 922,307
+        DB 31,48
+        DW 922,307
+        DB 31,48
 LT0A:  DB "CATCH THE FALLING STARS",0
 LT0B:  DB "USE CURSORS OR JOYSTICK",0
 LT1A:  DB "THE STARS START TO WAVE",0
@@ -173,7 +213,7 @@ LT3A:  DB "AVOID THE BOMBS!",0
 LT3B:  DB "EACH ONE COSTS 5 SECONDS",0
 LT4A:  DB "ZIGZAG STARS AND BOMBS",0
 LT4B:  DB "",0
-LT5A:  DB "ONLY GREEN STARS COUNT",0
+LT5A:  DB "ONLY CATCH THE GREEN STARS",0
 LT5B:  DB "OTHER COLOURS COST TIME",0
 LT6A:  DB "ICE! YOUR CART SLIDES",0
 LT6B:  DB "BRAKE EARLY",0
@@ -193,8 +233,16 @@ LT13A:  DB "QUAKE AND BOMBS",0
 LT13B:  DB "STEADY NOW",0
 LT14A:  DB "ICE AND QUAKE",0
 LT14B:  DB "HOLD ON TIGHT",0
-LT15A:  DB "THE FINAL TEST!",0
+LT15A:  DB "THE BIG TEST!",0
 LT15B:  DB "GOOD LUCK",0
+LT16A:  DB "LEFT IS RIGHT!",0
+LT16B:  DB "THE CONTROLS ARE REVERSED",0
+LT17A:  DB "EVERYTHING IS UPSIDE DOWN!",0
+LT17B:  DB "THE STARS RISE FROM BELOW",0
+LT18A:  DB "UPSIDE DOWN AND REVERSED!",0
+LT18B:  DB "NOW YOU STEER BACKWARDS",0
+LT19A:  DB "THE FINAL TEST!",0
+LT19B:  DB "THE CONTROLS KEEP FLIPPING",0
 SINE:
         DB 0,3,6,9,12,16,19,22,25,28,31,34,37,40,43,46
         DB 49,51,54,57,60,63,65,68,71,73,76,78,81,83,85,88

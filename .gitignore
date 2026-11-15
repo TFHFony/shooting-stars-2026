@@ -78,3 +78,4 @@ __pycache__/
 /.claude/stars-tools/test_pw.tcl
 /.claude/stars-tools/pw.log
 /.claude/stars-tools/shots/
+password.txt

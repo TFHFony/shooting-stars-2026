@@ -6,7 +6,7 @@
 ; screen with a few stars and bombs (same sprites as in the game: star body + white core, bomb).
 STORY:
         PUSH    AF
-        LD      A,1
+        LD      A,5
         LD      (STATE),A
         CALL    DISP_OFF
         XOR     A
@@ -186,6 +186,6 @@ TS_07:  DB      "BUT BEWARE! HE IS ALSO",0
 TS_08:  DB      "DROPPING BOMBS THAT WILL",0
 TS_09:  DB      "CAUSE AN ILLEGAL FUNCTION",0
 TS_10:  DB      "CALL AND COST YOU TIME!",0
-TS_11:  DB      "SIXTEEN ATTACK WAVES WILL",0
+TS_11:  DB      "TWENTY ATTACK WAVES WILL",0
 TS_12:  DB      "COME YOUR WAY!",0
 TS_13:  DB      "SAVE EARTH... SAVE THE GALAXY!",0

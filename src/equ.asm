@@ -136,6 +136,8 @@ MNUP    EQU VAR+113
 PWCNT   EQU VAR+114
 PWLV    EQU VAR+115
 STG     EQU 214         ; hidden lines below the picture where HUD fields are drawn before they are copied up
+UDON    EQU VAR+116     ; 1 while an upside-down level is on (flipped sprite patterns / colour tables)
+REVF    EQU VAR+117     ; 1 = left/right reversed right now
 INTFR   EQU VAR+100     ; intro scroll fraction (50 Hz)
 SONGON  EQU VAR+85      ; title-screen song playing (player RAM is at $C400..$C43F)      ; first level of a new game (0; only changed by test scripts)
 
@@ -161,6 +163,7 @@ LV_MARGIN EQU LV+19
 LV_BADSH EQU LV+20
 LV_BADCOL EQU LV+21
 LV_QUAKE EQU LV+22       ; spacequake strength (0 = none)
+LV_FLAGS EQU LV+23       ; bit 0: left/right reversed, bit 1: upside down, bit 2: controls flip after every star
 LV_T1    EQU LV+24
 LV_T2    EQU LV+26
 LV_SIZE  EQU 28

@@ -1,6 +1,6 @@
 # Shooting Stars 2026
 
-An MSX2 game by **FONY**: catch the falling stars with your spacecraft. 16 levels, each with a mission
+An MSX2 game by **FONY**: catch the falling stars with your spacecraft. 20 levels, each with a mission
 (so many stars in so many seconds), getting harder all the time: waving and zigzagging stars, bombs,
 stars of the wrong colour, colour changers and ice.
 

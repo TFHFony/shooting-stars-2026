@@ -339,6 +339,18 @@ PLAY_LEVEL:
         CALL    FADE_SET                ; palette black: the level fades in
         LD      A,(LV_BG)
         CALL    LOADIMG
+        XOR     A
+        LD      (UDON),A
+        LD      A,(LV_FLAGS)
+        AND     2
+        JR      Z,PL_NOUD
+        LD      (UDON),A                ; upside down level: flip the picture, the sprite patterns and colour tables
+        CALL    FLIP_SCREEN
+        CALL    SPR_PATTERNS_FLIP
+PL_NOUD:
+        LD      A,(LV_FLAGS)
+        AND     1
+        LD      (REVF),A                ; start with normal or reversed controls
         CALL    SETUP_CART_COLS
         CALL    CLEAR_OBJS
         XOR     A
@@ -471,7 +483,13 @@ PL_FIRE:
         JR      PL_END
 PL_WON: XOR     A
         LD      (RESULT),A
-PL_END: CALL    QUAKE_END
+PL_END: LD      A,(UDON)
+        OR      A
+        JR      Z,PL_E1
+        XOR     A
+        LD      (UDON),A
+        CALL    SPR_PATTERNS            ; normal sprite patterns again
+PL_E1:  CALL    QUAKE_END
         CALL    SND_QUIET
         XOR     A
         CALL    SET_BORDER

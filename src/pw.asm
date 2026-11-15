@@ -65,7 +65,7 @@ KC2:    LD      A,(DE)
         RET
 KC3:    INC     B
         LD      A,B
-        CP      16
+        CP      NUM_LEVELS
         JR      C,KC1
         XOR     A
         RET

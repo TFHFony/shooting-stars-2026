@@ -239,6 +239,10 @@ SSC3:   LD      (HL),D
         INC     HL
         DJNZ    SSC3
 SSC_W:
+        LD      A,(UDON)
+        OR      A
+        LD      HL,BUF
+        CALL    NZ,REV16                ; upside down: colour table lines in reverse order
         LD      A,(TMPK)
         LD      L,A
         LD      H,0
@@ -258,13 +262,142 @@ COLTAB: DB      2,5,4,3,1       ; yellow, cyan, green, red, white (star core)
 
 ; cart colour tables (sprite 0 = rim+wheels, sprite 1 = body)
 SETUP_CART_COLS:
-        LD      HL,SPR_COL
-        CALL    VWR
         LD      HL,CART_COL0
+        LD      DE,BUF
+        LD      BC,32
+        LDIR
+        LD      A,(UDON)
+        OR      A
+        JR      Z,SCC0
+        LD      HL,BUF
+        CALL    REV16
+        LD      HL,BUF+16
+        CALL    REV16
+SCC0:   LD      A,(REVF)
+        OR      A
+        JR      Z,SCC1
+        LD      HL,BUF                  ; reversed controls: the yellow parts of the cart turn red
+        LD      B,32
+SCC3:   LD      A,(HL)
+        CP      2
+        JR      NZ,SCC4
+        LD      (HL),3
+SCC4:   INC     HL
+        DJNZ    SCC3
+SCC1:   LD      HL,SPR_COL
+        CALL    VWR
+        LD      HL,BUF
         LD      B,32
         LD      C,$98
         OTIR
         RET
+; REV16: reverse the 16 bytes at HL in place
+REV16:
+        LD      D,H
+        LD      E,L
+        LD      BC,15
+        EX      DE,HL
+        ADD     HL,BC
+        EX      DE,HL                   ; DE = last byte
+        LD      B,8
+RV1:    LD      A,(DE)
+        LD      C,(HL)
+        LD      (HL),A
+        LD      A,C
+        LD      (DE),A
+        INC     HL
+        DEC     DE
+        DJNZ    RV1
+        RET
+
+; sprite patterns, every 16 bytes in reverse order = every 16x16 pattern turned upside down
+SPR_PATTERNS_FLIP:
+        LD      HL,SPR_PAT
+        CALL    VWR
+        LD      HL,SPRITE_PATS
+        LD      C,(SPRITE_PATS_END-SPRITE_PATS)/16
+SPF0:   PUSH    HL
+        LD      DE,15
+        ADD     HL,DE
+        LD      B,16
+SPF1:   LD      A,(HL)
+        OUT     ($98),A
+        DEC     HL
+        DJNZ    SPF1
+        POP     HL
+        LD      DE,16
+        ADD     HL,DE
+        DEC     C
+        JR      NZ,SPF0
+        RET
+
+; FLIP_SCREEN: the picture on page 0 (212 lines) turned upside down, via page 1 (VDP HMMM copies)
+FLIP_SCREEN:
+        LD      D,0
+FLP1:    CALL    WAIT_CE
+        LD      A,32
+        OUT     ($99),A
+        LD      A,$91
+        OUT     ($99),A
+        LD      C,$9B
+        XOR     A
+        OUT     (C),A
+        OUT     (C),A                   ; source x = 0
+        OUT     (C),D                   ; source y = D
+        XOR     A
+        OUT     (C),A
+        OUT     (C),A
+        OUT     (C),A                   ; destination x = 0
+        LD      A,211
+        SUB     D
+        OUT     (C),A                   ; destination y = 211-D on page 1
+        LD      A,1
+        OUT     (C),A
+        XOR     A
+        OUT     (C),A
+        LD      A,1
+        OUT     (C),A                   ; 256 pixels
+        OUT     (C),A                   ; 1 line
+        XOR     A
+        OUT     (C),A
+        OUT     (C),A
+        OUT     (C),A
+        LD      A,$D0
+        OUT     (C),A                   ; HMMM
+        CALL    SONG_POLL
+        INC     D
+        LD      A,D
+        CP      212
+        JR      NZ,FLP1
+        CALL    WAIT_CE
+        LD      A,32
+        OUT     ($99),A
+        LD      A,$91
+        OUT     ($99),A
+        LD      C,$9B
+        XOR     A
+        OUT     (C),A
+        OUT     (C),A                   ; source x
+        OUT     (C),A
+        LD      A,1
+        OUT     (C),A                   ; source y = 256
+        XOR     A
+        OUT     (C),A
+        OUT     (C),A                   ; destination 0,0
+        OUT     (C),A
+        OUT     (C),A
+        OUT     (C),A
+        LD      A,1
+        OUT     (C),A                   ; 256 pixels
+        LD      A,212
+        OUT     (C),A
+        XOR     A
+        OUT     (C),A                   ; 212 lines
+        OUT     (C),A
+        OUT     (C),A
+        LD      A,$D0
+        OUT     (C),A
+        JP      WAIT_CE
 CART_COL0:
         DB      0,0,0,1,5,5,0,0,0,0,0,2,2,3,0,0
 CART_COL1:
