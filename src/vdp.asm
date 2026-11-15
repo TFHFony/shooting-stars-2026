@@ -291,3 +291,96 @@ PSGW:
         LD      A,E
         OUT     ($A1),A
         RET
+
+; ---- fade in from black (levels) ----
+PALBUF  EQU $C470               ; 32 bytes: the target palette of the level
+; FADE_BUILD: builds the level palette (as SETPAL_GAME would write it) in PALBUF
+FADE_BUILD:
+        LD      HL,PAL_FIXED
+        LD      DE,PALBUF
+        LD      BC,18
+        LDIR
+        LD      A,(LV_HUE)
+        LD      L,A
+        LD      H,0
+        ADD     HL,HL
+        LD      D,H
+        LD      E,L
+        ADD     HL,HL
+        ADD     HL,HL
+        ADD     HL,DE
+        ADD     HL,DE
+        ADD     HL,DE
+        LD      DE,PAL_HUES
+        ADD     HL,DE
+        LD      DE,PALBUF+18
+        LD      BC,14
+        LDIR
+        RET
+; SCALE3: A = c (0..7), D = level (0..8) -> A = c*D/8
+SCALE3:
+        OR      A
+        RET     Z
+        PUSH    BC
+        LD      B,A
+        XOR     A
+SC3L:   ADD     A,D
+        DJNZ    SC3L
+        POP     BC
+        SRL     A
+        SRL     A
+        SRL     A
+        RET
+; FADE_SET: writes PALBUF scaled to D/8 into the palette
+FADE_SET:
+        CALL    SETPAL0
+        LD      HL,PALBUF
+        LD      E,16
+FS_L:   LD      A,(HL)
+        INC     HL
+        PUSH    AF
+        RRCA
+        RRCA
+        RRCA
+        RRCA
+        AND     7
+        CALL    SCALE3
+        ADD     A,A
+        ADD     A,A
+        ADD     A,A
+        ADD     A,A
+        LD      C,A
+        POP     AF
+        AND     7
+        CALL    SCALE3
+        OR      C
+        OUT     ($9A),A
+        LD      A,(HL)
+        INC     HL
+        AND     7
+        CALL    SCALE3
+        OUT     ($9A),A
+        DEC     E
+        JR      NZ,FS_L
+        RET
+; FADE_IN: levels 1..8, 3 frames each (the screen is already on, palette black)
+FADE_IN:
+        LD      D,1
+FI_L:   PUSH    DE
+        CALL    WAITVB
+        POP     DE
+        PUSH    DE
+        CALL    FADE_SET
+        POP     DE
+        LD      B,2
+FI_W:   PUSH    BC
+        PUSH    DE
+        CALL    WAITVB
+        POP     DE
+        POP     BC
+        DJNZ    FI_W
+        INC     D
+        LD      A,D
+        CP      9
+        JR      C,FI_L
+        RET

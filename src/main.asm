@@ -278,6 +278,9 @@ SETPAL_VICTORY:
 ; PLAY_LEVEL: RESULT = 0 won, 1 time up
 PLAY_LEVEL:
         CALL    DISP_OFF
+        CALL    FADE_BUILD
+        LD      D,0
+        CALL    FADE_SET                ; palette black: the level fades in
         LD      A,(LV_BG)
         CALL    LOADIMG
         CALL    SETUP_CART_COLS
@@ -309,6 +312,7 @@ PLAY_LEVEL:
         CALL    SPR_UPDATE
         CALL    SND_QUIET
         CALL    DISP_ON
+        CALL    FADE_IN
         LD      A,2
         LD      (STATE),A
 PL_LOOP:
