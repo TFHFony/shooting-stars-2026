@@ -1,5 +1,5 @@
 ; ============================================================
-; hs.asm -- score and high-score table, the part in the code bank (the screens are in hsmod.asm, ROM bank 2)
+; hs.asm -- score and high-score table: data, helpers (the screens are in hsmod.asm and hsbonus.asm)
 ; ============================================================
 ; HS_INIT: default table (best first)
 HS_INIT:
@@ -22,21 +22,6 @@ NEWGAME:
         LD      (SCORE),HL
         LD      A,3
         LD      (LIVES),A
-        RET
-
-; HSM_CALL: HL = entry point in the module (ROM bank 2 in page 2); the images' bank 1 is back in page 2 afterwards
-HSM_CALL:
-        LD      A,HSM_BANK
-        JR      HSM_GO
-HSB_CALL:                               ; the time bonus screen is in the tail of ROM bank 3
-        LD      A,HSB_BANK
-HSM_GO: LD      (BANK2),A
-        LD      DE,HSM_BACK
-        PUSH    DE
-        JP      (HL)
-HSM_BACK:
-        LD      A,1
-        LD      (BANK2),A
         RET
 
 ; ---- helpers (the screens in hsmod.asm use them too) ----

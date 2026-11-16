@@ -27,19 +27,12 @@ R15SH   EQU $C450       ; 2 while the VDP status register select (R#15) is 2 in 
 OLDK    EQU $C451       ; 6: copy of the old H.KEYI hook + RET
 OLDT    EQU $C457       ; 6: copy of the old H.TIMI hook + RET
 QSPR    EQU $C45F       ; signed vertical scroll of the current quake step (lines): the sprites move along
-; high-score table: 5 x (3 name letters, score low, score high), best first. The screens live in a module in the tail of
-; ROM bank 2 (hsmod.asm, assembled after the main code and patched into gfx by build.py); HSM_CALL maps it into page 2.
+; high-score table: 5 x (3 name letters, score low, score high), best first (screens: hsmod.asm, hsbonus.asm).
 HSTAB   EQU $C500       ; 25 bytes
 SCORE   EQU $C519       ; 2: score of the game in progress
 HSPOS   EQU $C51B       ; row of the new entry ($FF none)
 BSEC    EQU $C51D       ; time bonus screen: seconds still to count
 BPTS    EQU $C51E       ; points per second (= level number)
-HSM_BANK EQU 2
-HSM_ORG EQU $BE49       ; module start in page 2 (the free tail of bank 2)
-HSB_BANK EQU 3
-HSB_ORG EQU $BF69       ; time bonus module (the free tail of bank 3)
-HSM_END EQU HSM_ORG     ; entry points: JP table at the start of the module
-HSM_SHOW EQU HSM_ORG+3
 KIBUF   EQU $C520       ; 2: text entry (KEYIN): buffer
 KIDRAW  EQU $C522       ; 2: routine that redraws the field
 KIMAX   EQU $C524       ; maximum characters

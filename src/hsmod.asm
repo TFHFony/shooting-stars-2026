@@ -1,12 +1,7 @@
 ; ============================================================
 ; hsmod.asm -- high-score module: the table screen and the name entry.
-; Assembled after the main code (it uses main.sym), placed by build.py in the free tail of ROM bank 2 and run through
-; HSM_CALL (bank 2 in page 2). Everything it calls is in the code bank (page 1); the helpers are in hs.asm.
+; Part of the code bank (included by main.asm); the helpers are in hs.asm.
 ; ============================================================
-        INCLUDE "main.sym"
-        ORG     HSM_ORG
-        JP      HM_END                  ; HSM_END
-        JP      HM_SHOW                 ; HSM_SHOW
 
 ; ---- the high-score table; C = 1: with "PRESS FIRE"; the row HSPOS is shown in the other colour ----
 HM_SHOW:

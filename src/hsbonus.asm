@@ -1,9 +1,6 @@
 ; ============================================================
-; hsbonus.asm -- the time bonus screen. Assembled after the main code (main.sym), placed by build.py in the free tail of
-; ROM bank 3, run through HSB_CALL.
+; hsbonus.asm -- the time bonus screen (part of the code bank, included by main.asm)
 ; ============================================================
-        INCLUDE "main.sym"
-        ORG     HSB_ORG
 ; ---- time bonus after a level: every second left is worth (level number) points ----
 HM_BONUS:
         LD      A,(TIMELEFT)

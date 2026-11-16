@@ -166,8 +166,7 @@ NEXT_ATTEMPT:
         LD      (STATE),A
         LD      BC,140
         CALL    WAIT_FRAMES
-        LD      HL,HSB_ORG              ; time bonus: seconds left x level number -> score
-        CALL    HSB_CALL
+        CALL    HM_BONUS                ; time bonus: seconds left x level number -> score
         LD      A,(LEVEL)
         INC     A
         LD      (LEVEL),A
@@ -198,8 +197,7 @@ FAILED:
         LD      A,3
         LD      (STATE),A
         CALL    WAIT_FIRE
-        LD      HL,HSM_END              ; high score? name entry + table
-        CALL    HSM_CALL
+        CALL    HM_END                  ; high score? name entry + table
         JP      TITLE
 
 VICTORY:
@@ -288,8 +286,7 @@ VIC_NA: LD      (VICFR),A
         JR      VIC_LOOP                ; win-screen-only build: stay on this screen
         ELSE
         CALL    SONG_STOP
-        LD      HL,HSM_END
-        CALL    HSM_CALL
+        CALL    HM_END
         JP      TITLE
         ENDIF
 
@@ -326,8 +323,7 @@ SETPAL_VICTORY:
 ; ATTRACT: random level played by the computer, title tune keeps playing. Z on return = fire was pressed
 ATTRACT:
         LD      C,0                     ; no prompt
-        LD      HL,HSM_SHOW             ; high scores (10 s), then the story, then the demo level; fire starts the game
-        CALL    HSM_CALL
+        CALL    HM_SHOW                 ; high scores (10 s), then the story, then the demo level; fire starts the game
         CALL    STORY_TIMED
         OR      A
         JR      NZ,AT_FIRE
@@ -560,6 +556,8 @@ SETP2:
         INCLUDE "pw.asm"
         INCLUDE "story.asm"
         INCLUDE "hs.asm"
+        INCLUDE "hsmod.asm"
+        INCLUDE "hsbonus.asm"
 
 TXT_TITLE: DB   "SHOOTING STARS",0
 TXT_SUB:   DB   "(C) FONY 2026",0
