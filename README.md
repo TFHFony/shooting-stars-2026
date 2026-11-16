@@ -49,6 +49,7 @@ The level design (speeds, times, rules per level) lives in `.claude/stars-tools/
 
 ## Credits
 
-- The picture compression is based on **Pletter** by XL2S Entertainment (a Python port of the compressor and a Z80 unpacker);
-  see [NOTICE](NOTICE) for the license of the underlying code by Team Bomba.
+- The picture compression is **ZX0** by Einar Saukas (BSD 3-Clause; the compressor is the Python port by Orlof in `.claude/stars-tools/zx0`, its license
+  is in `LICENSE.txt` there), with a Z80 unpacker written after his decoder. Earlier versions used **Pletter** by XL2S Entertainment;
+  see [NOTICE](NOTICE) for the license of that code by Team Bomba.
 - The backgrounds, the logo and the original idea come from the earlier BASIC version of the game.

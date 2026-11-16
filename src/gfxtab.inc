@@ -3,80 +3,80 @@ GFX_SCREEN51:
         DB 4
         DW 6784
         DB 2
-        DW $A530,$0000
+        DW $A453,$0000
         DB 1
-        DW $B6C5,$1A80
+        DW $B5B4,$1A80
         DB 2
-        DW $915C,$3500
+        DW $911F,$3500
         DB 2
-        DW $9820,$4F80
+        DW $97AE,$4F80
 GFX_SCREEN52:
         DB 4
         DW 6784
         DB 3
-        DW $8627,$0000
+        DW $85FF,$0000
         DB 2
-        DW $9EBE,$1A80
-        DB 2
-        DW $B822,$3500
+        DW $9E18,$1A80
         DB 3
-        DW $A824,$4F80
+        DW $8000,$3500
+        DB 3
+        DW $A6A3,$4F80
 GFX_SCREEN53:
         DB 4
         DW 6784
         DB 3
-        DW $A2DB,$0000
+        DW $A19A,$0000
         DB 3
-        DW $97D3,$1A80
+        DW $9714,$1A80
         DB 3
-        DW $9223,$3500
+        DW $91A5,$3500
         DB 3
-        DW $ACB4,$4F80
+        DW $AF24,$4F80
 GFX_SCREEN54:
         DB 4
         DW 6784
         DB 2
-        DW $B1E0,$0000
-        DB 3
-        DW $B519,$1A80
-        DB 3
-        DW $9D6C,$3500
+        DW $AA83,$0000
         DB 2
-        DW $AB97,$4F80
+        DW $BCAE,$1A80
+        DB 3
+        DW $9C66,$3500
+        DB 2
+        DW $B096,$4F80
 GFX_SHSTARS:
         DB 4
         DW 6784
+        DB 1
+        DW $A47F,$0000
+        DB 1
+        DW $92EF,$1A80
         DB 2
-        DW $8000,$0000
-        DB 1
-        DW $9358,$1A80
-        DB 1
-        DW $A531,$3500
+        DW $8000,$3500
         DB 1
         DW $8000,$4F80
 GFX_VICTORY:
         DB 4
         DW 6784
+        DB 3
+        DW $B81C,$0000
         DB 1
-        DW $BECA,$0000
+        DW $BD82,$1A80
         DB 3
-        DW $BB6E,$1A80
+        DW $B335,$3500
         DB 3
-        DW $B849,$3500
-        DB 3
-        DW $8C2F,$4F80
+        DW $8BD3,$4F80
 GFX_FONYLOGO:
         DB 2
         DW 4480
+        DB 2
+        DW $B6A4,$8000
         DB 3
-        DW $8000,$8000
-        DB 3
-        DW $B0EA,$9180
+        DW $AAFE,$9180
 GFX_PRESENTS:
         DB 1
         DW 4864
         DB 3
-        DW $BD7E,$A800
+        DW $B63F,$A800
 NUM_DATA_BANKS EQU 3
 INTRO_PH EQU 38
 INTRO_FH EQU 70

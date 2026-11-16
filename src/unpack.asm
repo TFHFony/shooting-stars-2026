@@ -1,117 +1,85 @@
 ; ============================================================
-; unpack.asm -- Pletter 0.5c unpacker (XL2S original structure, LDIR based)
-; Each image is stored as 4 chunks of 53 rows (6784 bytes). A chunk is
-; unpacked into the RAM buffer DECBUF and then sent to VRAM with OTIR,
-; which is ~10x faster than copying matches inside VRAM.
-; In : HL = packed data (ROM, page 2), DE = destination in RAM
+; unpack.asm -- ZX0 unpacker (Einar Saukas' format v2; decoder after his standard Z80 decoder, with the first bit of
+; the length codes inline and a hook after every token for the tune). Elias-gamma: stop flag 1, data bits inverted.
+; Each image is stored as 4 chunks of 53 rows (6784 bytes). A chunk is unpacked into the RAM buffer DECBUF and then
+; sent to VRAM with OTIR, which is ~10x faster than copying matches inside VRAM.
+; In : HL = packed data (ROM, page 2), DE = destination in RAM, IY = ZX_L1 (no tune) or ZX_POLL (tune playing)
 ; ============================================================
-        MACRO GETBIT
+
+        MACRO RDBIT
         ADD     A,A
-        CALL    Z,UP_GETBIT
-        ENDM
-        MACRO GETBITEXX
-        ADD     A,A
-        CALL    Z,UP_GETBITEXX
+        CALL    Z,ZX_REFILL
         ENDM
 
 UNPACK:
+        LD      IY,(UP_IYV)
+        LD      BC,$FFFF
+        PUSH    BC                      ; last offset = -1 (offset 1)
+        INC     BC                      ; BC = 0
+        LD      A,$80                   ; bit buffer
+ZX_LIT: JP      (IY)                    ; after every token: ZX_L1, or ZX_POLL (the tune keeps playing)
+ZX_L1:  INC     C                       ; literals: interlaced Elias-gamma length, first bit inline
+        ADD     A,A
+        JR      NZ,ZX_L2
         LD      A,(HL)
         INC     HL
-        EXX
-        LD      DE,0
+        RLA
+ZX_L2:  CALL    NC,ZX_BT
+        LDIR                            ; copy the literals
+        ADD     A,A                     ; copy from the last offset, or a new offset?
+        JR      C,ZX_NEW
+        INC     C                       ; length of the copy
         ADD     A,A
-        INC     A
-        RL      E
-        ADD     A,A
-        RL      E
-        ADD     A,A
-        RL      E
-        RL      E
-        LD      HL,UP_MODES
-        ADD     HL,DE
-        LD      E,(HL)
-        LD      IXL,E
+        JR      NZ,ZX_L3
+        LD      A,(HL)
         INC     HL
-        LD      E,(HL)
-        LD      IXH,E
-        LD      E,1
-        EXX
-        LD      IY,(UP_IYV)
-UP_LIT:
-        LDI
-UP_LOOP:
-        GETBIT
-        JR      NC,UP_LIT
-        EXX
-        LD      H,D
-        LD      L,E
-UP_GETLEN:
-        GETBITEXX
-        JR      NC,UP_LENOK
-UP_LUS:
-        GETBITEXX
-        ADC     HL,HL
-        JR      C,UP_END
-        GETBITEXX
-        JR      NC,UP_LENOK
-        GETBITEXX
-        ADC     HL,HL
-        JR      C,UP_END
-        GETBITEXX
-        JP      C,UP_LUS
-UP_LENOK:
-        INC     HL
-        EXX
-        LD      C,(HL)
-        INC     HL
-        LD      B,0
-        BIT     7,C
-        JP      Z,UP_OFFS
-        JP      (IX)
-
-UP_MODE6:
-        GETBIT
-        RL      B
-UP_MODE5:
-        GETBIT
-        RL      B
-UP_MODE4:
-        GETBIT
-        RL      B
-UP_MODE3:
-        GETBIT
-        RL      B
-UP_MODE2:
-        GETBIT
-        RL      B
-        GETBIT
-        JR      NC,UP_OFFS
-        OR      A
-        INC     B
-        RES     7,C
-UP_OFFS:
-        INC     BC
+        RLA
+ZX_L3:  CALL    NC,ZX_BT
+ZX_COPY:
+        EX      (SP),HL                 ; HL = offset, source on the stack
         PUSH    HL
-        EXX
-        PUSH    HL
-        EXX
-        LD      L,E
-        LD      H,D
-        SCF
-        CCF                             ; clear carry (keeps the bit buffer in A)
-        SBC     HL,BC
-        POP     BC
+        ADD     HL,DE                   ; destination - offset
         LDIR
         POP     HL
-        JP      (IY)
-
-UP_END:
-        EXX
+        EX      (SP),HL                 ; offset on the stack, HL = source
+        ADD     A,A                     ; literals or a new offset?
+        JR      NC,ZX_LIT
+ZX_NEW: CALL    ZX_ELIAS                ; offset MSB
+        EX      AF,AF'
+        POP     AF                      ; discard the last offset
+        XOR     A
+        SUB     C
+        RET     Z                       ; end marker
+        LD      B,A
+        EX      AF,AF'
+        LD      C,(HL)                  ; offset LSB
+        INC     HL
+        RR      B                       ; the last offset bit is the first bit of the length
+        RR      C
+        PUSH    BC                      ; the new offset
+        LD      BC,1
+        CALL    NC,ZX_BT
+        INC     BC
+        JR      ZX_COPY
+ZX_ELIAS:
+        INC     C
+ZX_LOOP:
+        RDBIT                           ; stop flag: 1 = the code ends
+        RET     C
+ZX_BT:  RDBIT                           ; data bit (stored inverted)
+        CCF
+        RL      C
+        RL      B
+        JR      ZX_LOOP
+ZX_REFILL:                              ; bit buffer empty (the sentinel was shifted out): next byte
+        LD      A,(HL)
+        INC     HL
+        RLA
         RET
 ; tune keeps playing while a picture is unpacked: all of this runs in DI, so the VDP frame flag is polled
-UP_POLL:
+ZX_POLL:
         CALL    SONG_POLL
-        JP      UP_LOOP
+        JP      ZX_L1
 ; SONG_POLL: if the frame flag is set, run one tick of the tune. Keeps every register.
 SONG_POLL:
         PUSH    AF
@@ -138,22 +106,6 @@ SPL1:   PUSH    BC
         POP     BC
         POP     AF
         RET
-UP_GETBIT:
-        LD      A,(HL)
-        INC     HL
-        RLA
-        RET
-UP_GETBITEXX:
-        EXX
-        LD      A,(HL)
-        INC     HL
-        EXX
-        RLA
-        RET
-
-UP_MODES:
-        DW      UP_OFFS,UP_MODE2,UP_MODE3,UP_MODE4,UP_MODE5,UP_MODE6
-
 ; LOADIMG: A = image index -> decoded into VRAM. Table per image: nchunks, bytes/chunk, then
 ; per chunk: bank, packed source, VRAM destination.
 LOADIMG:
@@ -175,11 +127,11 @@ LOADIMG:
         INC     HL
         LD      (IMG_LEN),DE
         PUSH    HL
-        LD      HL,UP_LOOP
+        LD      HL,ZX_L1
         LD      A,(SONGON)
         OR      A
         JR      Z,LI0
-        LD      HL,UP_POLL
+        LD      HL,ZX_POLL
 LI0:    LD      (UP_IYV),HL
         POP     HL
         LD      A,(IMG_N)

@@ -148,7 +148,7 @@ ATWD    EQU VAR+105
 ADJ0    EQU VAR+106     ; display adjust register R#18 as found at start-up
 QKT     EQU VAR+107     ; quake timer
 QKV     EQU VAR+108
-UP_IYV  EQU VAR+109     ; 2: where the unpacker jumps after every match (UP_LOOP or UP_POLL)
+UP_IYV  EQU VAR+109     ; 2: where the unpacker jumps after every match (ZX_L1 or ZX_POLL)
 HUDXG   EQU VAR+111     ; x of the star counter in the HUD
 SEL     EQU VAR+112     ; title menu: 0 START, 1 PASSWORD
 MNUP    EQU VAR+113

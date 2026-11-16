@@ -1,7 +1,8 @@
 # Generates ../../src/gfx.bin (data banks), src/gfxtab.inc, src/pal.inc, src/sprites.inc and preview PNGs
 import sys,os,pickle,colorsys,struct
 from multiprocessing import Pool
-import pletter
+sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
+import zx0,zxdec
 from PIL import Image, ImageDraw
 HERE=os.path.dirname(os.path.abspath(__file__)); ROOT=os.path.abspath(os.path.join(HERE,'..','..')); SRC=os.path.join(ROOT,'src')
 os.makedirs(SRC,exist_ok=True)
@@ -26,10 +27,11 @@ def comp(a):
     d=src_bytes(f)
     part=d[ci*c*128:min(r,(ci+1)*c)*128]
     assert len(part)==c*128, (f,ci,len(part))
-    cc,m=pletter.compress(part); assert pletter.decompress(cc)==part
+    cc,_=zx0.zx0_compress(part); assert zxdec.decompress(cc)==part
+    cc=bytes(cc)
     return cc
 def main():
-    cache=os.path.join(HERE,'chunks.pkl')
+    cache=os.path.join(HERE,'chunks_zx0.pkl')
     jobs=[(f,ci) for f in IMGS for ci in range(nchunks(f))]
     if os.path.exists(cache): res=pickle.load(open(cache,'rb'))
     else:
