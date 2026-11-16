@@ -97,7 +97,6 @@ PW_ENTRY:
         DI
 PE_LOOP:
         CALL    WAITVB
-        CALL    SONG_UPDATE
         CALL    RAND8
         CALL    CHSNS
         DI
@@ -157,7 +156,6 @@ PE_OK:  LD      A,(PWCNT)
         LD      BC,100
 PE_W:   PUSH    BC
         CALL    WAITVB
-        CALL    SONG_UPDATE
         POP     BC
         DEC     BC
         LD      A,B

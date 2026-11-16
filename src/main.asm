@@ -63,6 +63,7 @@ IN1:    LD      (HZLIM),A
         LD      (REVF),A
         LD      (ATT),A
         LD      (SONGON),A
+        CALL    HOOK_INSTALL            ; the tune is played from the BIOS interrupt hooks
         XOR     A
         LD      (SFXPTR),A
         LD      (SFXPTR+1),A
@@ -227,7 +228,6 @@ VICTORY:
         CALL    SONG_START_WIN
 VIC_LOOP:
         CALL    WAITVB
-        CALL    SONG_UPDATE
         CALL    SOUND_UPDATE
         CALL    SETPAL_VICTORY          ; upper palette, written during the vertical blank
         LD      B,VIC_SPLIT
@@ -394,7 +394,6 @@ PL_LOOP:
         LD      A,(ATT)
         OR      A
         JR      Z,PL_NORM
-        CALL    SONG_UPDATE             ; demo: only the title tune, steered by the computer
         CALL    ATT_AI
         OR      A
         JP      NZ,PL_FIRE

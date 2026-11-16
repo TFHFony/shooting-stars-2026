@@ -107,7 +107,7 @@ On levels 19, 20 and 21 the yellow parts of your craft turn **red** while the co
 | 17 | **Left is right!** Same as level 16, but your cursors (and joystick) work the other way around. |
 | 18 | **Everything is upside down!** The picture is flipped, your craft is at the top and the stars and bombs rise from below. |
 | 19 | Upside down **and** left is right: level 18 with reversed controls. |
-| 20 | Almost at the end: upside down, and the controls **flip after every star** that is caught or falls past. You start with normal controls. |
+| 20 | Almost at the end: upside down, and the controls **flip after every star you catch** (stars that fall past do not count). You start with normal controls. |
 | 21 | **The final test:** level 20, but now also on **ice**. |
 
 All mission screens:

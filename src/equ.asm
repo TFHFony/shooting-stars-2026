@@ -21,6 +21,11 @@ CGPNT   EQU $F91F
 CLIKSW  EQU $F3DB
 JIFFY   EQU $FC9E
 
+H_KEYI  EQU $FD9A       ; BIOS interrupt hooks (5 bytes each, RAM)
+H_TIMI  EQU $FD9F
+R15SH   EQU $C450       ; 2 while the VDP status register select (R#15) is 2 in WAIT_CE, else 0
+OLDK    EQU $C451       ; 6: copy of the old H.KEYI hook + RET
+OLDT    EQU $C457       ; 6: copy of the old H.TIMI hook + RET
 BANK1   EQU $6000       ; ASCII16 bank register for $4000-$7FFF
 BANK2   EQU $7000       ; ASCII16 bank register for $8000-$BFFF
 

@@ -38,15 +38,27 @@ VWR_DE:
         RET
 
 ; wait for VDP command engine to finish
+; The wait loop is the interrupt window of the game: the tune is played by the H.TIMI hook (see KEYI_HOOK /
+; TIMI_HOOK), and a command can take longer than a frame. R15SH tells KEYI_HOOK that R#15 has to be put back to 0
+; before the BIOS reads status register 0; the loop sets R#15 = 2 again after every window.
 WAIT_CE:
+        LD      A,2
+        LD      (R15SH),A
+        OUT     ($99),A
+        LD      A,$8F
+        OUT     ($99),A
+WCE1:   EI
+        IN      A,($99)                 ; an interrupt is taken after this instruction, before the DI
+        DI
+        RRA
+        JR      NC,WCE2
         LD      A,2
         OUT     ($99),A
         LD      A,$8F
         OUT     ($99),A
-WCE1:   IN      A,($99)
-        RRA
-        JR      C,WCE1
-        XOR     A
+        JR      WCE1
+WCE2:   XOR     A
+        LD      (R15SH),A
         OUT     ($99),A
         LD      A,$8F
         OUT     ($99),A
@@ -501,7 +513,6 @@ FADE_IN:
         LD      D,1
 FI_L:   PUSH    DE
         CALL    WAITVB
-        CALL    SONG_UPDATE
         POP     DE
         PUSH    DE
         CALL    FADE_SET
@@ -510,7 +521,6 @@ FI_L:   PUSH    DE
 FI_W:   PUSH    BC
         PUSH    DE
         CALL    WAITVB
-        CALL    SONG_UPDATE
         POP     DE
         POP     BC
         DJNZ    FI_W

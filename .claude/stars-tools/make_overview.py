@@ -19,7 +19,7 @@ def special(l):
     if l['rule']==2: s.append('only %s stars count'%['yellow','cyan','green'][l['good']])
     if l['flags']&1: s.append('left and right reversed')
     if l['flags']&2: s.append('everything upside down')
-    if l['flags']&4: s.append('controls flip after every star')
+    if l['flags']&4: s.append('controls flip after every caught star')
     if l['mmode']==1: s.append('stars switch yellow/red')
     if l['mmode']==2: s.append('stars change colour')
     return ', '.join(s) if s else 'nothing special'

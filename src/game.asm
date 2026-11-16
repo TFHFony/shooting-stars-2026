@@ -527,7 +527,6 @@ UO_LIM: LD      B,A
         LD      A,(IX+3)
         CP      B
         JR      C,UO_SHOW
-        CALL    STAR_GONE
         LD      (IX+0),0
         JR      UO_HIDE
 UO_SHOW:
@@ -594,7 +593,7 @@ UO_NEXT:
         JP      NZ,UO_LP
         RET
 
-; STAR_GONE: a star (caught or fallen past) is gone; on level 20 that flips the controls
+; STAR_GONE: a star was caught; on levels 20 and 21 that flips the controls (stars that fall past do not count)
 STAR_GONE:
         LD      A,(IX+7)
         OR      A
@@ -841,14 +840,12 @@ WAIT_FRAMES:
 
 WAIT_FIRE:
 WF1:    CALL    WAITVB
-        CALL    SONG_UPDATE
         CALL    SOUND_UPDATE
         CALL    RAND8
         CALL    READ_FIRE
         OR      A
         JR      NZ,WF1
 WF2:    CALL    WAITVB
-        CALL    SONG_UPDATE
         CALL    MUSIC_UPDATE
         CALL    SOUND_UPDATE
         CALL    RAND8
@@ -860,7 +857,6 @@ WF2:    CALL    WAITVB
 ; WAIT_FIRE_T: like WAIT_FIRE for the title, but A = 1 after 30 s without fire (-> demo), A = 0 when fire pressed
 WAIT_FIRE_T:
 WT1:    CALL    WAITVB
-        CALL    SONG_UPDATE
         CALL    SOUND_UPDATE
         CALL    RAND8
         CALL    READ_FIRE
@@ -869,7 +865,6 @@ WT1:    CALL    WAITVB
         LD      (ATIDLE),A
         LD      (ATSEC),A
 WT2:    CALL    WAITVB
-        CALL    SONG_UPDATE
         CALL    SOUND_UPDATE
         CALL    RAND8
         CALL    READ_FIRE
@@ -1496,3 +1491,80 @@ SONG_UPDATE:
         RET
 SU6:    LD      (SONGDIV),A
         JP      SG.TICK
+
+; ---- the tune runs from the BIOS interrupt ----
+; Interrupts are only enabled at the HALT of WAITVB and in the wait loop of WAIT_CE; the rest of the game runs in DI, so
+; no VDP / PSG access pair can be cut in two. SONG_POLL (DI stretches without such a window) takes the tick when the frame
+; flag is found set; whoever reads the flag first plays the tick.
+; HOOK_INSTALL: chain KEYI_HOOK / TIMI_HOOK in front of the hooks that were there (once)
+HOOK_INSTALL:
+        XOR     A
+        LD      (R15SH),A
+        LD      HL,TIMI_HOOK
+        LD      A,(H_TIMI+1)
+        CP      L
+        JR      NZ,HI1
+        LD      A,(H_TIMI+2)
+        CP      H
+        RET     Z                       ; already installed
+HI1:    LD      HL,H_KEYI
+        LD      DE,OLDK
+        LD      BC,5
+        LDIR
+        LD      A,$C9
+        LD      (DE),A
+        LD      HL,H_TIMI
+        LD      DE,OLDT
+        LD      BC,5
+        LDIR
+        LD      A,$C9
+        LD      (DE),A
+        LD      A,$C3
+        LD      (H_KEYI),A
+        LD      HL,KEYI_HOOK
+        LD      (H_KEYI+1),HL
+        LD      A,$C9
+        LD      (H_KEYI+3),A
+        LD      (H_KEYI+4),A
+        LD      A,$C3
+        LD      (H_TIMI),A
+        LD      HL,TIMI_HOOK
+        LD      (H_TIMI+1),HL
+        LD      A,$C9
+        LD      (H_TIMI+3),A
+        LD      (H_TIMI+4),A
+        RET
+
+; H.KEYI: called by the BIOS interrupt routine before it reads VDP status register 0. When the interrupt came in a
+; WAIT_CE window R#15 is 2: put it back to 0 (WAIT_CE sets it to 2 again).
+KEYI_HOOK:
+        PUSH    AF
+        LD      A,(R15SH)
+        OR      A
+        JR      Z,KH1
+        XOR     A
+        OUT     ($99),A
+        LD      A,$8F
+        OUT     ($99),A
+KH1:    POP     AF
+        JP      OLDK
+
+; H.TIMI: the frame (vertical blank) interrupt: one tick of the tune
+TIMI_HOOK:
+        PUSH    AF
+        LD      A,(SONGON)
+        OR      A
+        JR      Z,TH9
+        PUSH    BC
+        PUSH    DE
+        PUSH    HL
+        PUSH    IX
+        PUSH    IY
+        CALL    SONG_UPDATE
+        POP     IY
+        POP     IX
+        POP     HL
+        POP     DE
+        POP     BC
+TH9:    POP     AF
+        JP      OLDT
