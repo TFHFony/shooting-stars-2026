@@ -73,7 +73,6 @@ IN1:    LD      (HZLIM),A
         LD      (ATT),A
         LD      (SONGON),A
         XOR     A
-        LD      (DIAGV),A
         LD      (QSPR),A
         CALL    HOOK_INSTALL            ; the tune is played from the BIOS interrupt hooks
         XOR     A
@@ -418,10 +417,7 @@ PL_LOOP:
 PL_NORM:
         CALL    SOUND_UPDATE
         CALL    READ_DIR
-PL_GO:  LD      A,(LV_QUAKE)
-        OR      A
-        CALL    NZ,DIAG_KEYS
-        CALL    QUAKE_STEP
+PL_GO:  CALL    QUAKE_STEP
         CALL    MOVE_CART
         CALL    CART_SPRITES
         CALL    UPDATE_OBJS

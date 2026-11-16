@@ -1066,98 +1066,14 @@ QRND:
         POP     BC
         SUB     B
         RET
-; QUAKE_STEP: every 0.1 s a new random shake of the display (R#18 = start-up value + offsets, vertical +-q,
-; horizontal +-q/2) and a random push of the cart (+-q px). Runs in DI right after the frame interrupt.
+; QUAKE_STEP: every 3 frames (50 Hz) / 4 frames (60 Hz) a new random shake. The vertical shake (+-2q lines) goes through the
+; vertical scroll register R#23, NOT through R#18: the display adjust of R#18 moves the frame interrupt, which made the tune
+; run uneven on real hardware. R#18 only does the horizontal shake (+-q). The sprites move along with the scroll (YDISP /
+; QSPR), the rows below the picture are black (CLR_BELOW). The cart is pushed +-q px. Runs in DI right after the frame interrupt.
 QUAKE_STEP:
         LD      A,(LV_QUAKE)
         OR      A
         RET     Z
-        LD      A,(DIAGV)
-        OR      A
-        JP      Z,QUAKE_NEW
-        LD      A,(QKT)
-        DEC     A
-        LD      (QKT),A
-        RET     NZ
-        LD      A,(HZLIM)
-        CP      60
-        LD      A,6
-        JR      Z,QK1
-        LD      A,5
-QK1:    LD      (QKT),A
-        LD      A,(LV_QUAKE)
-        CALL    QRND                    ; vertical offset
-        LD      B,A
-        XOR     A
-        LD      (QSPR),A
-        PUSH    BC
-        LD      B,A
-        LD      C,23
-        CALL    VDPW                    ; (switched back from the R#23 shake: scroll 0)
-        POP     BC
-        LD      A,(ADJ0)
-        RRCA
-        RRCA
-        RRCA
-        RRCA
-        ADD     A,B
-        AND     15
-        RLCA
-        RLCA
-        RLCA
-        RLCA
-        LD      (QKV),A
-        LD      A,(LV_QUAKE)
-        SRL     A
-        CALL    QRND                    ; horizontal offset
-        LD      B,A
-        LD      A,(ADJ0)
-        ADD     A,B
-        AND     15
-        LD      B,A
-        LD      A,(QKV)
-        OR      B
-        LD      B,A
-        LD      C,18
-        CALL    VDPW
-        LD      A,(LV_QUAKE)
-        CALL    QRND                    ; push the cart
-QK_PUSH:
-        LD      B,A
-        LD      A,(CXH)
-        BIT     7,B
-        JR      NZ,QK_NEG
-        ADD     A,B
-        JR      C,QK_HI
-        CP      241
-        JR      C,QK_ST
-QK_HI:  LD      A,240
-        JR      QK_ST
-QK_NEG: ADD     A,B
-        JR      C,QK_ST
-        XOR     A
-QK_ST:  LD      (CXH),A
-        RET
-; DIAG_KEYS: key 1 = vertical shake through R#23 (new), key 2 = through R#18 (old); read from keyboard matrix row 0
-DIAG_KEYS:
-        IN      A,($AA)
-        AND     $F0
-        OUT     ($AA),A                 ; row 0
-        IN      A,($A9)
-        LD      B,A
-        LD      C,0
-        BIT     1,B
-        JR      Z,DK_SET
-        INC     C
-        BIT     2,B
-        RET     NZ
-DK_SET: LD      A,C
-        LD      (DIAGV),A
-        RET
-; QUAKE_NEW: wilder quake. The vertical shake (+-2q lines) goes through the vertical scroll register R#23, not through
-; R#18: the display adjust of R#18 moves the frame interrupt, which made the tune run uneven. R#18 only does the horizontal
-; shake (+-q). The sprites move along with the scroll (YDISP), the rows below the picture are black (see CLR_BELOW).
-QUAKE_NEW:
         LD      A,(QKT)
         DEC     A
         LD      (QKT),A
@@ -1189,8 +1105,23 @@ QN1:    LD      (QKT),A
         LD      C,18
         CALL    VDPW
         LD      A,(LV_QUAKE)
-        CALL    QRND                    ; push the cart -q..+q (as before: the difficulty stays)
-        JP      QK_PUSH
+        CALL    QRND                    ; push the cart -q..+q
+QK_PUSH:
+        LD      B,A
+        LD      A,(CXH)
+        BIT     7,B
+        JR      NZ,QK_NEG
+        ADD     A,B
+        JR      C,QK_HI
+        CP      241
+        JR      C,QK_ST
+QK_HI:  LD      A,240
+        JR      QK_ST
+QK_NEG: ADD     A,B
+        JR      C,QK_ST
+        XOR     A
+QK_ST:  LD      (CXH),A
+        RET
 
 ; CLR_BELOW: rows 212..255 of page 0 black (the scroll shows them)
 CLR_BELOW:
