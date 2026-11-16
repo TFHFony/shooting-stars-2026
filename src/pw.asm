@@ -91,59 +91,24 @@ PW_ENTRY:
         CALL    PRINT_CENTER_SH
         XOR     A
         LD      (PWCNT),A
+        LD      HL,PWIN
+        LD      (KIBUF),HL
+        LD      HL,PW_SHOW
+        LD      (KIDRAW),HL
+        LD      A,8
+        LD      (KIMAX),A
+        LD      (KIMIN),A
+        XOR     A
+        LD      (KIDIG),A
         CALL    PW_SHOW
         CALL    DISP_ON
-        CALL    KILBUF
-        DI
 PE_LOOP:
-        CALL    WAITVB
-        CALL    RAND8
-        CALL    CHSNS
-        DI
-        JR      Z,PE_LOOP               ; no key
-        CALL    CHGET
-        DI
+        CALL    KEYIN
         CP      27
-        JR      Z,PE_ESC
-        CP      8
-        JR      Z,PE_BS
-        CP      13
-        JR      Z,PE_OK
-        CP      'a'
-        JR      C,PE_UP
-        CP      'z'+1
-        JR      NC,PE_UP
-        AND     $DF                     ; always capitals
-PE_UP:  CP      'A'
-        JR      C,PE_LOOP
-        CP      'Z'+1
-        JR      NC,PE_LOOP
-        LD      C,A
-        LD      A,(PWCNT)
-        CP      8
-        JR      NC,PE_LOOP
-        LD      E,A
-        LD      D,0
-        LD      HL,PWIN
-        ADD     HL,DE
-        LD      (HL),C
-        INC     A
-        LD      (PWCNT),A
-        CALL    PW_SHOW
-        JR      PE_LOOP
-PE_BS:  LD      A,(PWCNT)
-        OR      A
-        JR      Z,PE_LOOP
-        DEC     A
-        LD      (PWCNT),A
-        CALL    PW_SHOW
-        JR      PE_LOOP
+        JR      NZ,PE_OK
 PE_ESC: XOR     A
         RET
-PE_OK:  LD      A,(PWCNT)
-        CP      8
-        JR      NZ,PE_LOOP
-        CALL    KCHK
+PE_OK:  CALL    KCHK
         OR      A
         RET     NZ
         LD      A,1                     ; wrong code
@@ -176,6 +141,71 @@ PE_W:   PUSH    BC
         LD      (PWCNT),A
         CALL    PW_SHOW
         JP      PE_LOOP
+
+; KEYIN: text entry. KIBUF = buffer, KIMAX / KIMIN = most / fewest characters, KIDIG = digits allowed, KIDRAW = redraw
+; routine; the count is PWCNT. Returns A = 13 (ENTER, at least KIMIN typed) or 27 (ESC).
+KEYIN:
+        CALL    KILBUF
+        DI
+KI_LOOP:
+        CALL    WAITVB
+        CALL    SOUND_UPDATE
+        CALL    RAND8
+        CALL    CHSNS
+        DI
+        JR      Z,KI_LOOP
+        CALL    CHGET
+        DI
+        CP      27
+        RET     Z
+        CP      13
+        JR      Z,KI_OK
+        CP      8
+        JR      Z,KI_BS
+        CP      'a'
+        JR      C,KI_UP
+        CP      'z'+1
+        JR      NC,KI_UP
+        AND     $DF                     ; always capitals
+KI_UP:  LD      C,A
+        CP      'A'
+        JR      C,KI_NL
+        CP      'Z'+1
+        JR      C,KI_CH
+KI_NL:  LD      A,(KIDIG)
+        OR      A
+        JR      Z,KI_LOOP
+        LD      A,C
+        CP      '0'
+        JR      C,KI_LOOP
+        CP      '9'+1
+        JR      NC,KI_LOOP
+KI_CH:  LD      A,(PWCNT)
+        LD      HL,KIMAX
+        CP      (HL)
+        JR      NC,KI_LOOP
+        LD      E,A
+        LD      D,0
+        LD      HL,(KIBUF)
+        ADD     HL,DE
+        LD      (HL),C
+        INC     A
+KI_ST:  LD      (PWCNT),A
+        LD      HL,(KIDRAW)
+        LD      DE,KI_LOOP
+        PUSH    DE
+        JP      (HL)
+KI_BS:  LD      A,(PWCNT)
+        OR      A
+        JR      Z,KI_LOOP
+        DEC     A
+        JR      KI_ST
+KI_OK:  LD      A,(PWCNT)
+        LD      HL,KIMIN
+        CP      (HL)
+        JR      C,KI_LOOP
+        LD      A,13
+        RET
 
 ; PW_SHOW: the typed letters followed by underscores (8 positions)
 PW_SHOW:
