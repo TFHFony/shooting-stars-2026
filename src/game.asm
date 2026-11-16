@@ -198,6 +198,11 @@ YDISP:
         LD      A,B
         JR      NZ,YD1
         DEC     A
+        LD      B,A
+        LD      A,(QSPR)
+        LD      C,A
+        LD      A,B
+        SUB     C                       ; quake: the picture scrolls up by QSPR lines, the sprites with it
         RET
 YD1:    LD      A,207
         SUB     B
@@ -527,7 +532,6 @@ UO_LIM: LD      B,A
         LD      A,(IX+3)
         CP      B
         JR      C,UO_SHOW
-        CALL    STAR_GONE
         LD      (IX+0),0
         JR      UO_HIDE
 UO_SHOW:
@@ -594,7 +598,7 @@ UO_NEXT:
         JP      NZ,UO_LP
         RET
 
-; STAR_GONE: a star (caught or fallen past) is gone; on level 20 that flips the controls
+; STAR_GONE: a star was caught; on levels 20 and 21 that flips the controls (stars that fall past do not count)
 STAR_GONE:
         LD      A,(IX+7)
         OR      A
@@ -841,14 +845,12 @@ WAIT_FRAMES:
 
 WAIT_FIRE:
 WF1:    CALL    WAITVB
-        CALL    SONG_UPDATE
         CALL    SOUND_UPDATE
         CALL    RAND8
         CALL    READ_FIRE
         OR      A
         JR      NZ,WF1
 WF2:    CALL    WAITVB
-        CALL    SONG_UPDATE
         CALL    MUSIC_UPDATE
         CALL    SOUND_UPDATE
         CALL    RAND8
@@ -860,7 +862,6 @@ WF2:    CALL    WAITVB
 ; WAIT_FIRE_T: like WAIT_FIRE for the title, but A = 1 after 30 s without fire (-> demo), A = 0 when fire pressed
 WAIT_FIRE_T:
 WT1:    CALL    WAITVB
-        CALL    SONG_UPDATE
         CALL    SOUND_UPDATE
         CALL    RAND8
         CALL    READ_FIRE
@@ -869,7 +870,6 @@ WT1:    CALL    WAITVB
         LD      (ATIDLE),A
         LD      (ATSEC),A
 WT2:    CALL    WAITVB
-        CALL    SONG_UPDATE
         CALL    SOUND_UPDATE
         CALL    RAND8
         CALL    READ_FIRE
@@ -1066,8 +1066,10 @@ QRND:
         POP     BC
         SUB     B
         RET
-; QUAKE_STEP: every 0.1 s a new random shake of the display (R#18 = start-up value + offsets, vertical +-q,
-; horizontal +-q/2) and a random push of the cart (+-q px). Runs in DI right after the frame interrupt.
+; QUAKE_STEP: every 3 frames (50 Hz) / 4 frames (60 Hz) a new random shake. The vertical shake (+-2q lines) goes through the
+; vertical scroll register R#23, NOT through R#18: the display adjust of R#18 moves the frame interrupt, which made the tune
+; run uneven on real hardware. R#18 only does the horizontal shake (+-q). The sprites move along with the scroll (YDISP /
+; QSPR), the rows below the picture are black (CLR_BELOW). The cart is pushed +-q px. Runs in DI right after the frame interrupt.
 QUAKE_STEP:
         LD      A,(LV_QUAKE)
         OR      A
@@ -1078,40 +1080,33 @@ QUAKE_STEP:
         RET     NZ
         LD      A,(HZLIM)
         CP      60
-        LD      A,6
-        JR      Z,QK1
-        LD      A,5
-QK1:    LD      (QKT),A
+        LD      A,3
+        JR      NZ,QN1
+        INC     A
+QN1:    LD      (QKT),A
         LD      A,(LV_QUAKE)
-        CALL    QRND                    ; vertical offset
+        ADD     A,A
+        CALL    QRND                    ; vertical scroll -2q..+2q
+        LD      (QSPR),A
         LD      B,A
-        LD      A,(ADJ0)
-        RRCA
-        RRCA
-        RRCA
-        RRCA
-        ADD     A,B
-        AND     15
-        RLCA
-        RLCA
-        RLCA
-        RLCA
-        LD      (QKV),A
+        LD      C,23
+        CALL    VDPW
         LD      A,(LV_QUAKE)
-        SRL     A
-        CALL    QRND                    ; horizontal offset
+        CALL    QRND                    ; horizontal offset -q..+q
         LD      B,A
         LD      A,(ADJ0)
         ADD     A,B
         AND     15
         LD      B,A
-        LD      A,(QKV)
+        LD      A,(ADJ0)
+        AND     $F0
         OR      B
         LD      B,A
         LD      C,18
         CALL    VDPW
         LD      A,(LV_QUAKE)
-        CALL    QRND                    ; push the cart
+        CALL    QRND                    ; push the cart -q..+q
+QK_PUSH:
         LD      B,A
         LD      A,(CXH)
         BIT     7,B
@@ -1127,8 +1122,26 @@ QK_NEG: ADD     A,B
         XOR     A
 QK_ST:  LD      (CXH),A
         RET
+
+; CLR_BELOW: rows 212..255 of page 0 black (the scroll shows them)
+CLR_BELOW:
+        XOR     A
+        LD      (FX),A
+        LD      (FW),A
+        LD      (FC),A
+        LD      A,212
+        LD      (FY),A
+        LD      A,44
+        LD      (FH),A
+        JP      FILL
+
 ; QUAKE_END: R#18 back to the value found at start-up
 QUAKE_END:
+        XOR     A
+        LD      (QSPR),A
+        LD      B,A
+        LD      C,23
+        CALL    VDPW
         LD      A,(ADJ0)
         LD      B,A
         LD      C,18
@@ -1496,3 +1509,80 @@ SONG_UPDATE:
         RET
 SU6:    LD      (SONGDIV),A
         JP      SG.TICK
+
+; ---- the tune runs from the BIOS interrupt ----
+; Interrupts are only enabled at the HALT of WAITVB and in the wait loop of WAIT_CE; the rest of the game runs in DI, so
+; no VDP / PSG access pair can be cut in two. SONG_POLL (DI stretches without such a window) takes the tick when the frame
+; flag is found set; whoever reads the flag first plays the tick.
+; HOOK_INSTALL: chain KEYI_HOOK / TIMI_HOOK in front of the hooks that were there (once)
+HOOK_INSTALL:
+        XOR     A
+        LD      (R15SH),A
+        LD      HL,TIMI_HOOK
+        LD      A,(H_TIMI+1)
+        CP      L
+        JR      NZ,HI1
+        LD      A,(H_TIMI+2)
+        CP      H
+        RET     Z                       ; already installed
+HI1:    LD      HL,H_KEYI
+        LD      DE,OLDK
+        LD      BC,5
+        LDIR
+        LD      A,$C9
+        LD      (DE),A
+        LD      HL,H_TIMI
+        LD      DE,OLDT
+        LD      BC,5
+        LDIR
+        LD      A,$C9
+        LD      (DE),A
+        LD      A,$C3
+        LD      (H_KEYI),A
+        LD      HL,KEYI_HOOK
+        LD      (H_KEYI+1),HL
+        LD      A,$C9
+        LD      (H_KEYI+3),A
+        LD      (H_KEYI+4),A
+        LD      A,$C3
+        LD      (H_TIMI),A
+        LD      HL,TIMI_HOOK
+        LD      (H_TIMI+1),HL
+        LD      A,$C9
+        LD      (H_TIMI+3),A
+        LD      (H_TIMI+4),A
+        RET
+
+; H.KEYI: called by the BIOS interrupt routine before it reads VDP status register 0. When the interrupt came in a
+; WAIT_CE window R#15 is 2: put it back to 0 (WAIT_CE sets it to 2 again).
+KEYI_HOOK:
+        PUSH    AF
+        LD      A,(R15SH)
+        OR      A
+        JR      Z,KH1
+        XOR     A
+        OUT     ($99),A
+        LD      A,$8F
+        OUT     ($99),A
+KH1:    POP     AF
+        JP      OLDK
+
+; H.TIMI: the frame (vertical blank) interrupt: one tick of the tune
+TIMI_HOOK:
+        PUSH    AF
+        LD      A,(SONGON)
+        OR      A
+        JR      Z,TH9
+        PUSH    BC
+        PUSH    DE
+        PUSH    HL
+        PUSH    IX
+        PUSH    IY
+        CALL    SONG_UPDATE
+        POP     IY
+        POP     IX
+        POP     HL
+        POP     DE
+        POP     BC
+TH9:    POP     AF
+        JP      OLDT

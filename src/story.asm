@@ -128,7 +128,6 @@ SW0:    LD      A,(HZLIM)
         PUSH    BC
 SW1:    PUSH    BC
         CALL    WAITVB
-        CALL    SONG_UPDATE
         CALL    RAND8
         CALL    READ_FIRE
         POP     BC
