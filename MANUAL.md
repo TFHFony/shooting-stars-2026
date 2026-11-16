@@ -29,7 +29,7 @@ Put the cartridge in the MSX (or load the ROM in your emulator) and switch the c
 
 ![FONY presents](docs/intro.png)
 
-If you leave the title screen alone for about 30 seconds, a **demo** starts: first the story screen is shown for 10 seconds, then the computer plays a random level while the title tune keeps playing (without game sounds). Press fire to stop the demo and start the game.
+If you leave the title screen alone for about 30 seconds, a **demo** starts: first the **high scores** are shown for 10 seconds, then the story screen for 10 seconds, then the computer plays a random level while the title tune keeps playing (without game sounds). Press fire to stop the demo and start the game.
 
 ## The story
 
@@ -84,6 +84,22 @@ and press **Enter**. Backspace deletes a letter and **Esc** goes back to the tit
 
 On levels 19, 20 and 21 the yellow parts of your craft turn **red** while the controls are reversed, and yellow again when they are normal.
 
+### Score and high scores
+
+Every second you have **left** when you complete a level is worth points: **1 point per second in level 1, 2 in level 2, and so on** (level 21: 21 points per second).
+After each completed level the **time bonus** screen counts your remaining seconds down while they are added to your score.
+A level you lose gives no points. Your score starts at 0 with every new game (also after entering a password).
+
+![The time bonus screen](docs/bonus.png)
+
+When the game is over, or when you complete level 21 and have seen the victory screen, the game checks whether your score is in the **top 5**.
+If it is, enter your **initials** (up to 3 letters or digits, **Enter** to confirm, Backspace deletes) and see your name in the list.
+The high-score list is also shown in the demo. It lives in the computer's memory only: it is **gone when you switch off or reset the MSX**, and starts again with the five default names.
+
+![The high-score table](docs/highscores.png)
+
+![Entering your initials](docs/entry.png)
+
 ### The 21 levels
 
 | Level | What is special? |
@@ -121,7 +137,7 @@ And a look at every level:
 ## You win!
 
 Complete level 21 and you get a special end screen with a spacecraft, a pile of caught stars and a victory tune.
-Press fire to return to the title screen.
+Press fire; if your score is in the top 5 you can enter your initials, then you return to the title screen.
 
 ![Win screen](docs/win.png)
 

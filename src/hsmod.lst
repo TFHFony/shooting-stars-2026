@@ -1,0 +1,1002 @@
+# file opened: hsmod.asm
+  1   0000              ; ============================================================
+  2   0000              ; hsmod.asm -- high-score module: the table screen and the name entry.
+  3   0000              ; Assembled after the main code (it uses main.sym), placed by build.py in the free tail of ROM bank 2 and run through
+  4   0000              ; HSM_CALL (bank 2 in page 2). Everything it calls is in the code bank (page 1); the helpers are in hs.asm.
+  5   0000              ; ============================================================
+  6   0000                      INCLUDE "main.sym"
+# file opened: main.sym
+  1+  0000              ADDNUM: EQU 0x00006D0D
+  2+  0000              ADDSTR: EQU 0x00006D05
+  3+  0000              ADJ0: EQU 0x0000C3EA
+  4+  0000              AI1: EQU 0x000069B2
+  5+  0000              AI3: EQU 0x000069D4
+  6+  0000              AI_SET: EQU 0x000069F4
+  7+  0000              AI_STOP: EQU 0x000069F9
+  8+  0000              AI_W1: EQU 0x00006A18
+  9+  0000              AI_W2: EQU 0x00006A1C
+ 10+  0000              AI_WAN: EQU 0x000069FE
+ 11+  0000              AN1: EQU 0x00006D0F
+ 12+  0000              AN2: EQU 0x00006D18
+ 13+  0000              AN3: EQU 0x00006D21
+ 14+  0000              ATIDLE: EQU 0x0000C3E6
+ 15+  0000              ATSEC: EQU 0x0000C3E7
+ 16+  0000              ATT: EQU 0x0000C3E5
+ 17+  0000              ATTRACT: EQU 0x000042C9
+ 18+  0000              ATT_AI: EQU 0x000069A3
+ 19+  0000              ATWD: EQU 0x0000C3E9
+ 20+  0000              ATWT: EQU 0x0000C3E8
+ 21+  0000              AT_FIRE: EQU 0x000042E1
+ 22+  0000              AT_GO: EQU 0x000042E9
+ 23+  0000              BANK1: EQU 0x00006000
+ 24+  0000              BANK2: EQU 0x00007000
+ 25+  0000              BL_DX: EQU 0x0000C3CC
+ 26+  0000              BL_DY: EQU 0x0000C3CD
+ 27+  0000              BL_NX: EQU 0x0000C3CE
+ 28+  0000              BL_NY: EQU 0x0000C3CF
+ 29+  0000              BL_SX: EQU 0x0000C3CA
+ 30+  0000              BL_SY: EQU 0x0000C3CB
+ 31+  0000              BPTS: EQU 0x0000C51E
+ 32+  0000              BSEC: EQU 0x0000C51D
+ 33+  0000              BUF: EQU 0x0000C000
+ 34+  0000              CARTY: EQU 0x000000B8
+ 35+  0000              CART_COL0: EQU 0x00004728
+ 36+  0000              CART_COL1: EQU 0x00004738
+ 37+  0000              CART_SPRITES: EQU 0x000063C6
+ 38+  0000              CGPNT: EQU 0x0000F91F
+ 39+  0000              CHGET: EQU 0x0000009F
+ 40+  0000              CHGMOD: EQU 0x0000005F
+ 41+  0000              CHSNS: EQU 0x0000009C
+ 42+  0000              CLEAR_OBJS: EQU 0x000063E7
+ 43+  0000              CLIKSW: EQU 0x0000F3DB
+ 44+  0000              CLR_BELOW: EQU 0x00006A92
+ 45+  0000              CLS_BLACK: EQU 0x00004549
+ 46+  0000              CLS_PAGE1: EQU 0x00004C7C
+ 47+  0000              COLTAB: EQU 0x00004630
+ 48+  0000              CURB: EQU 0x0000C3C0
+ 49+  0000              CURH: EQU 0x0000C3BE
+ 50+  0000              CURL: EQU 0x0000C3BF
+ 51+  0000              CVXH: EQU 0x0000C39F
+ 52+  0000              CVXL: EQU 0x0000C39E
+ 53+  0000              CXH: EQU 0x0000C39D
+ 54+  0000              CXL: EQU 0x0000C39C
+ 55+  0000              DC1_BY: EQU 0x00004963
+ 56+  0000              DC1_CS: EQU 0x00004945
+ 57+  0000              DC1_N1: EQU 0x0000496B
+ 58+  0000              DC1_N2: EQU 0x00004972
+ 59+  0000              DC1_OK: EQU 0x00004902
+ 60+  0000              DC1_ROW: EQU 0x00004924
+ 61+  0000              DC1_TOP: EQU 0x00004939
+ 62+  0000              DC2_CS: EQU 0x000049C5
+ 63+  0000              DC2_LINE: EQU 0x000049E6
+ 64+  0000              DC2_OK: EQU 0x00004995
+ 65+  0000              DC2_ROW: EQU 0x000049B7
+ 66+  0000              DC2_TOP: EQU 0x000049C2
+ 67+  0000              DECBUF: EQU 0x0000C800
+ 68+  0000              DIRTAB: EQU 0x000062F1
+ 69+  0000              DIRV: EQU 0x0000C3A0
+ 70+  0000              DIR_CLASS: EQU 0x000062E8
+ 71+  0000              DISP_OFF: EQU 0x00004566
+ 72+  0000              DISP_ON: EQU 0x00004573
+ 73+  0000              DL_BY: EQU 0x00004A00
+ 74+  0000              DL_N: EQU 0x00004A05
+ 75+  0000              DM1: EQU 0x00006950
+ 76+  0000              DM2: EQU 0x00006965
+ 77+  0000              DRAWCH1: EQU 0x000048FB
+ 78+  0000              DRAWCH2: EQU 0x0000498E
+ 79+  0000              DRAWCHAR: EQU 0x000048F1
+ 80+  0000              DRAW_MENU: EQU 0x00006939
+ 81+  0000              ENASLT: EQU 0x00000024
+ 82+  0000              EXPTBL: EQU 0x0000FCC1
+ 83+  0000              FADELV: EQU 0x0000C3D1
+ 84+  0000              FADE_BUILD: EQU 0x00004764
+ 85+  0000              FADE_IN: EQU 0x000047C9
+ 86+  0000              FADE_SET: EQU 0x0000479A
+ 87+  0000              FAILED: EQU 0x0000418A
+ 88+  0000              FALL_SOUND: EQU 0x00004E03
+ 89+  0000              FC: EQU 0x0000C394
+ 90+  0000              FGPAIR: EQU 0x0000481A
+ 91+  0000              FH: EQU 0x0000C393
+ 92+  0000              FILL: EQU 0x000044EA
+ 93+  0000              FILLR: EQU 0x00004534
+ 94+  0000              FI_L: EQU 0x000047CB
+ 95+  0000              FI_W: EQU 0x000047D7
+ 96+  0000              FL1: EQU 0x00004515
+ 97+  0000              FLASHT: EQU 0x0000C3A2
+ 98+  0000              FLIP_SCREEN: EQU 0x000046AC
+ 99+  0000              FLP1: EQU 0x000046AE
+100+  0000              FONT: EQU 0x0000C080
+101+  0000              FONT_DATA: EQU 0x0000748B
+102+  0000              FRAMECNT: EQU 0x0000C39A
+103+  0000              FS1: EQU 0x00004E0B
+104+  0000              FS_L: EQU 0x000047A2
+105+  0000              FS_NEXT: EQU 0x00004E42
+106+  0000              FS_P: EQU 0x00004E2A
+107+  0000              FS_SIL: EQU 0x00004E49
+108+  0000              FW: EQU 0x0000C392
+109+  0000              FX: EQU 0x0000C390
+110+  0000              FY: EQU 0x0000C391
+111+  0000              GFX_FONYLOGO: EQU 0x00007715
+112+  0000              GFX_PRESENTS: EQU 0x00007722
+113+  0000              GFX_SCREEN51: EQU 0x0000768B
+114+  0000              GFX_SCREEN52: EQU 0x000076A2
+115+  0000              GFX_SCREEN53: EQU 0x000076B9
+116+  0000              GFX_SCREEN54: EQU 0x000076D0
+117+  0000              GFX_SHSTARS: EQU 0x000076E7
+118+  0000              GFX_VICTORY: EQU 0x000076FE
+119+  0000              GICINI: EQU 0x00000090
+120+  0000              GLYPH: EQU 0x0000C395
+121+  0000              GOT: EQU 0x0000C398
+122+  0000              GTSTCK: EQU 0x000000D5
+123+  0000              GTTRIG: EQU 0x000000D8
+124+  0000              HD1: EQU 0x0000732B
+125+  0000              HD_T1: EQU 0x000066DF
+126+  0000              HI1: EQU 0x00006DCD
+127+  0000              HIDEY: EQU 0x000000E0
+128+  0000              HM_BT: EQU 0x0000738A
+129+  0000              HM_D: EQU 0x00007329
+130+  0000              HM_LINE: EQU 0x00007341
+131+  0000              HM_NUMLINE: EQU 0x00007363
+132+  0000              HM_NUMS: EQU 0x000072FB
+133+  0000              HM_PTR: EQU 0x00007334
+134+  0000              HM_T1: EQU 0x0000739F
+135+  0000              HM_T2: EQU 0x000073AA
+136+  0000              HM_T3: EQU 0x000073B7
+137+  0000              HM_T4: EQU 0x000073C9
+138+  0000              HM_TXTS: EQU 0x0000734E
+139+  0000              HN1: EQU 0x0000731F
+140+  0000              HNL1: EQU 0x0000737B
+141+  0000              HNL2: EQU 0x00007383
+142+  0000              HOOK_INSTALL: EQU 0x00006DBB
+143+  0000              HSB_BANK: EQU 0x00000003
+144+  0000              HSB_CALL: EQU 0x000072EB
+145+  0000              HSB_ORG: EQU 0x0000BF69
+146+  0000              HSM_BACK: EQU 0x000072F5
+147+  0000              HSM_BANK: EQU 0x00000002
+148+  0000              HSM_CALL: EQU 0x000072E7
+149+  0000              HSM_END: EQU 0x0000BE49
+150+  0000              HSM_GO: EQU 0x000072ED
+151+  0000              HSM_ORG: EQU 0x0000BE49
+152+  0000              HSM_SHOW: EQU 0x0000BE4C
+153+  0000              HSPOS: EQU 0x0000C51B
+154+  0000              HSTAB: EQU 0x0000C500
+155+  0000              HS_DEF: EQU 0x000072C2
+156+  0000              HS_INIT: EQU 0x000072B1
+157+  0000              HT1: EQU 0x000067D8
+158+  0000              HUDDIRTY: EQU 0x0000C3A3
+159+  0000              HUDH: EQU 0x0000000C
+160+  0000              HUDXG: EQU 0x0000C3EF
+161+  0000              HUD_COPY: EQU 0x000067E6
+162+  0000              HUD_DRAW: EQU 0x000066A2
+163+  0000              HUD_GOT: EQU 0x00006759
+164+  0000              HUD_TIME: EQU 0x000067A6
+165+  0000              HUD_UPDATE: EQU 0x00006746
+166+  0000              HZLIM: EQU 0x0000C39B
+167+  0000              H_KEYI: EQU 0x0000FD9A
+168+  0000              H_TIMI: EQU 0x0000FD9F
+169+  0000              IFRM: EQU 0x0000C3D2
+170+  0000              IMGTAB: EQU 0x00004B5D
+171+  0000              IMG_LEN: EQU 0x0000C3C8
+172+  0000              IMG_N: EQU 0x0000C3C7
+173+  0000              IN1: EQU 0x00004088
+174+  0000              INIT: EQU 0x00004010
+175+  0000              INTFR: EQU 0x0000C3E4
+176+  0000              INTRO: EQU 0x00004B6D
+177+  0000              INTRO_FH: EQU 0x00000046
+178+  0000              INTRO_MASK_LINE: EQU 0x00000027
+179+  0000              INTRO_MASK_ROW: EQU 0x000000D2
+180+  0000              INTRO_PH: EQU 0x00000026
+181+  0000              INTRO_R19: EQU 0x000000F9
+182+  0000              INTRO_R23_END: EQU 0x000000C8
+183+  0000              INTRO_R23_START: EQU 0x0000002C
+184+  0000              INTRO_STEP: EQU 0x00000003
+185+  0000              INTY: EQU 0x0000C3D0
+186+  0000              IN_EXIT: EQU 0x00004C62
+187+  0000              IN_F1: EQU 0x00004BF7
+188+  0000              IN_FADE: EQU 0x00004C1F
+189+  0000              IN_NOF: EQU 0x00004C5D
+190+  0000              IN_P1: EQU 0x00004C0B
+191+  0000              IN_POLL: EQU 0x00004BBC
+192+  0000              IN_SCROLL: EQU 0x00004BA8
+193+  0000              IN_SCROLLED: EQU 0x00004C09
+194+  0000              IN_ST2: EQU 0x00004C04
+195+  0000              IN_STP: EQU 0x00004BFA
+196+  0000              IPHASE: EQU 0x0000C3D4
+197+  0000              JIFFY: EQU 0x0000FC9E
+198+  0000              KC1: EQU 0x00006E70
+199+  0000              KC2: EQU 0x00006E7E
+200+  0000              KC3: EQU 0x00006E8A
+201+  0000              KCHK: EQU 0x00006E6E
+202+  0000              KEYIN: EQU 0x00006F33
+203+  0000              KEYI_HOOK: EQU 0x00006E10
+204+  0000              KG1: EQU 0x00006E48
+205+  0000              KG2: EQU 0x00006E5D
+206+  0000              KG3: EQU 0x00006E69
+207+  0000              KG4: EQU 0x00006E65
+208+  0000              KGEN: EQU 0x00006E3E
+209+  0000              KH1: EQU 0x00006E1E
+210+  0000              KIBUF: EQU 0x0000C520
+211+  0000              KIDIG: EQU 0x0000C526
+212+  0000              KIDRAW: EQU 0x0000C522
+213+  0000              KILBUF: EQU 0x00000156
+214+  0000              KIMAX: EQU 0x0000C524
+215+  0000              KIMIN: EQU 0x0000C525
+216+  0000              KI_BS: EQU 0x00006F94
+217+  0000              KI_CH: EQU 0x00006F77
+218+  0000              KI_LOOP: EQU 0x00006F37
+219+  0000              KI_NL: EQU 0x00006F68
+220+  0000              KI_OK: EQU 0x00006F9D
+221+  0000              KI_ST: EQU 0x00006F89
+222+  0000              KI_UP: EQU 0x00006F5F
+223+  0000              LA1: EQU 0x00006AE7
+224+  0000              LA2: EQU 0x00006AEB
+225+  0000              LA60: EQU 0x00006B2E
+226+  0000              LEVEL: EQU 0x0000C396
+227+  0000              LEVELS: EQU 0x0000790A
+228+  0000              LEVELS50: EQU 0x00007B56
+229+  0000              LEVEL_ADJ: EQU 0x00006AD4
+230+  0000              LI0: EQU 0x00004B16
+231+  0000              LI1: EQU 0x00004B1E
+232+  0000              LI2: EQU 0x00004B45
+233+  0000              LI3: EQU 0x00004B4F
+234+  0000              LI4: EQU 0x00004B58
+235+  0000              LINEBUF: EQU 0x0000C020
+236+  0000              LIVES: EQU 0x0000C397
+237+  0000              LL1: EQU 0x00006AC8
+238+  0000              LL2: EQU 0x00006ACC
+239+  0000              LOADIMG: EQU 0x00004AF0
+240+  0000              LOAD_FONT: EQU 0x000047E7
+241+  0000              LOAD_LEVEL: EQU 0x00006ABC
+242+  0000              LT0A: EQU 0x00007BD4
+243+  0000              LT0B: EQU 0x00007BEC
+244+  0000              LT10A: EQU 0x00007D37
+245+  0000              LT10B: EQU 0x00007D4C
+246+  0000              LT11A: EQU 0x00007D4D
+247+  0000              LT11B: EQU 0x00007D5D
+248+  0000              LT12A: EQU 0x00007D71
+249+  0000              LT12B: EQU 0x00007D7D
+250+  0000              LT13A: EQU 0x00007D95
+251+  0000              LT13B: EQU 0x00007DA5
+252+  0000              LT14A: EQU 0x00007DB0
+253+  0000              LT14B: EQU 0x00007DBE
+254+  0000              LT15A: EQU 0x00007DCC
+255+  0000              LT15B: EQU 0x00007DDA
+256+  0000              LT16A: EQU 0x00007DE4
+257+  0000              LT16B: EQU 0x00007DF3
+258+  0000              LT17A: EQU 0x00007E0D
+259+  0000              LT17B: EQU 0x00007E28
+260+  0000              LT18A: EQU 0x00007E42
+261+  0000              LT18B: EQU 0x00007E5C
+262+  0000              LT19A: EQU 0x00007E74
+263+  0000              LT19B: EQU 0x00007E87
+264+  0000              LT1A: EQU 0x00007C04
+265+  0000              LT1B: EQU 0x00007C1C
+266+  0000              LT20A: EQU 0x00007EA2
+267+  0000              LT20B: EQU 0x00007EB2
+268+  0000              LT2A: EQU 0x00007C1D
+269+  0000              LT2B: EQU 0x00007C2F
+270+  0000              LT3A: EQU 0x00007C30
+271+  0000              LT3B: EQU 0x00007C41
+272+  0000              LT4A: EQU 0x00007C5A
+273+  0000              LT4B: EQU 0x00007C71
+274+  0000              LT5A: EQU 0x00007C72
+275+  0000              LT5B: EQU 0x00007C8D
+276+  0000              LT6A: EQU 0x00007CA5
+277+  0000              LT6B: EQU 0x00007CBB
+278+  0000              LT7A: EQU 0x00007CC7
+279+  0000              LT7B: EQU 0x00007CDF
+280+  0000              LT8A: EQU 0x00007CF6
+281+  0000              LT8B: EQU 0x00007D0C
+282+  0000              LT9A: EQU 0x00007D0D
+283+  0000              LT9B: EQU 0x00007D21
+284+  0000              LV: EQU 0x0000C340
+285+  0000              LV_BADCOL: EQU 0x0000C355
+286+  0000              LV_BADSH: EQU 0x0000C354
+287+  0000              LV_BG: EQU 0x0000C340
+288+  0000              LV_BOMBP: EQU 0x0000C34D
+289+  0000              LV_FLAGS: EQU 0x0000C357
+290+  0000              LV_GOOD: EQU 0x0000C351
+291+  0000              LV_HUE: EQU 0x0000C341
+292+  0000              LV_ICE: EQU 0x0000C350
+293+  0000              LV_MARGIN: EQU 0x0000C353
+294+  0000              LV_MAXOBJ: EQU 0x0000C34A
+295+  0000              LV_MMODE: EQU 0x0000C34F
+296+  0000              LV_MORPHP: EQU 0x0000C34E
+297+  0000              LV_N: EQU 0x0000C342
+298+  0000              LV_PATH: EQU 0x0000C346
+299+  0000              LV_QUAKE: EQU 0x0000C356
+300+  0000              LV_RATE: EQU 0x0000C348
+301+  0000              LV_REACH: EQU 0x0000C352
+302+  0000              LV_RULE: EQU 0x0000C34C
+303+  0000              LV_SH: EQU 0x0000C347
+304+  0000              LV_SINT: EQU 0x0000C34B
+305+  0000              LV_SIZE: EQU 0x0000001C
+306+  0000              LV_SPD: EQU 0x0000C344
+307+  0000              LV_T1: EQU 0x0000C358
+308+  0000              LV_T2: EQU 0x0000C35A
+309+  0000              LV_TIME: EQU 0x0000C343
+310+  0000              MC_D1: EQU 0x0000630F
+311+  0000              MC_FNEG: EQU 0x0000633B
+312+  0000              MC_ICE: EQU 0x0000631B
+313+  0000              MC_ILEFT: EQU 0x00006349
+314+  0000              MC_IRIGHT: EQU 0x0000635E
+315+  0000              MC_IST: EQU 0x0000636F
+316+  0000              MC_NEGV: EQU 0x00006391
+317+  0000              MC_POS: EQU 0x00006372
+318+  0000              MC_RIGHT: EQU 0x00006385
+319+  0000              MC_SETV: EQU 0x00006316
+320+  0000              MC_STORE: EQU 0x0000639D
+321+  0000              MD1: EQU 0x0000692B
+322+  0000              MD4: EQU 0x0000692D
+323+  0000              MENU_DIR: EQU 0x0000690A
+324+  0000              MISSION_SCREEN: EQU 0x00006B58
+325+  0000              MLINE: EQU 0x00006D27
+326+  0000              MNUM: EQU 0x0000C3B8
+327+  0000              MNUP: EQU 0x0000C3F1
+328+  0000              MOVE_CART: EQU 0x000062FA
+329+  0000              MS1: EQU 0x00004E61
+330+  0000              MSUF: EQU 0x0000C3B6
+331+  0000              MS_L1: EQU 0x00006C28
+332+  0000              MS_L2: EQU 0x00006C48
+333+  0000              MS_NOBAD: EQU 0x00006BFA
+334+  0000              MUSFR: EQU 0x0000C3C3
+335+  0000              MUSIC_START: EQU 0x00004E57
+336+  0000              MUSIC_STOP: EQU 0x00004E72
+337+  0000              MUSIC_UPDATE: EQU 0x00004E7D
+338+  0000              MUSON: EQU 0x0000C3C1
+339+  0000              MUSSTEP: EQU 0x0000C3C2
+340+  0000              MUSSTEPFR: EQU 0x0000C3C4
+341+  0000              MUS_NOTES: EQU 0x00004ED5
+342+  0000              MUS_VOL: EQU 0x00004ED1
+343+  0000              MU_NK: EQU 0x00004EC7
+344+  0000              NEWGAME: EQU 0x000072DB
+345+  0000              NEXT_ATTEMPT: EQU 0x0000414B
+346+  0000              NUMBUF: EQU 0x0000C3A4
+347+  0000              NUM_DATA_BANKS: EQU 0x00000003
+348+  0000              NUM_HUES: EQU 0x00000008
+349+  0000              NUM_LEVELS: EQU 0x00000015
+350+  0000              OBJ: EQU 0x0000C300
+351+  0000              OLDK: EQU 0x0000C451
+352+  0000              OLDT: EQU 0x0000C457
+353+  0000              PALBUF: EQU 0x0000C470
+354+  0000              PAL_FIXED: EQU 0x000077E8
+355+  0000              PAL_FONY: EQU 0x0000776A
+356+  0000              PAL_HUES: EQU 0x000077FA
+357+  0000              PAL_LOGO: EQU 0x0000772A
+358+  0000              PAL_VICTORY: EQU 0x0000774A
+359+  0000              PAL_VICTORY_LOW: EQU 0x000077BA
+360+  0000              PANEL: EQU 0x0000683B
+361+  0000              PANEL_PW: EQU 0x00006968
+362+  0000              PC1: EQU 0x00004849
+363+  0000              PC2: EQU 0x00004851
+364+  0000              PC3: EQU 0x0000485F
+365+  0000              PC_X: EQU 0x000048AF
+366+  0000              PE_ESC: EQU 0x00006EE8
+367+  0000              PE_LOOP: EQU 0x00006EE1
+368+  0000              PE_OK: EQU 0x00006EEA
+369+  0000              PE_W: EQU 0x00006F04
+370+  0000              PLAY_LEVEL: EQU 0x0000430B
+371+  0000              PL_CHECK: EQU 0x0000442C
+372+  0000              PL_CK2: EQU 0x00004435
+373+  0000              PL_E1: EQU 0x00004467
+374+  0000              PL_END: EQU 0x0000445A
+375+  0000              PL_FIRE: EQU 0x0000444F
+376+  0000              PL_FLASH: EQU 0x0000441C
+377+  0000              PL_GO: EQU 0x000043B6
+378+  0000              PL_HS: EQU 0x0000437F
+379+  0000              PL_LOOP: EQU 0x0000439B
+380+  0000              PL_NORM: EQU 0x000043B0
+381+  0000              PL_NOUD: EQU 0x0000433C
+382+  0000              PL_SPAWN: EQU 0x000043D5
+383+  0000              PL_TIME: EQU 0x000043E6
+384+  0000              PL_TSTORE: EQU 0x00004419
+385+  0000              PL_WON: EQU 0x00004456
+386+  0000              PN1: EQU 0x000048D7
+387+  0000              PN2: EQU 0x000048E0
+388+  0000              PRES_FADE: EQU 0x0000778A
+389+  0000              PRINT: EQU 0x0000482A
+390+  0000              PRINTNUM: EQU 0x000048D5
+391+  0000              PRINT_CENTER: EQU 0x00004846
+392+  0000              PRINT_CENTER_SH: EQU 0x000048A8
+393+  0000              PRINT_SH: EQU 0x0000486D
+394+  0000              PS1: EQU 0x00006FB5
+395+  0000              PS2: EQU 0x00006FBF
+396+  0000              PSGW: EQU 0x0000475E
+397+  0000              PWBUF: EQU 0x0000C490
+398+  0000              PWCNT: EQU 0x0000C3F2
+399+  0000              PWIN: EQU 0x0000C4A0
+400+  0000              PWLV: EQU 0x0000C3F3
+401+  0000              PWSHOW: EQU 0x0000C4B0
+402+  0000              PW_ENTRY: EQU 0x00006E92
+403+  0000              PW_SHOW: EQU 0x00006FA9
+404+  0000              PX1: EQU 0x000048B2
+405+  0000              PX2: EQU 0x000048BA
+406+  0000              PX3: EQU 0x000048C8
+407+  0000              QKT: EQU 0x0000C3EB
+408+  0000              QKV: EQU 0x0000C3EC
+409+  0000              QK_HI: EQU 0x00006A86
+410+  0000              QK_NEG: EQU 0x00006A8A
+411+  0000              QK_PUSH: EQU 0x00006A77
+412+  0000              QK_ST: EQU 0x00006A8E
+413+  0000              QN1: EQU 0x00006A44
+414+  0000              QRND: EQU 0x00006A24
+415+  0000              QSPR: EQU 0x0000C45F
+416+  0000              QUAKE_END: EQU 0x00006AA9
+417+  0000              QUAKE_STEP: EQU 0x00006A2D
+418+  0000              R15SH: EQU 0x0000C450
+419+  0000              R1VAL: EQU 0x0000C3B4
+420+  0000              RAND8: EQU 0x00006283
+421+  0000              RANDRANGE: EQU 0x00006298
+422+  0000              RD1: EQU 0x000062D7
+423+  0000              RD2: EQU 0x000062E4
+424+  0000              RDSLT: EQU 0x0000000C
+425+  0000              READ_DIR: EQU 0x000062BF
+426+  0000              READ_FIRE: EQU 0x000062B1
+427+  0000              RESULT: EQU 0x0000C3AC
+428+  0000              REV16: EQU 0x00004677
+429+  0000              REVF: EQU 0x0000C3F5
+430+  0000              RG1SAV: EQU 0x0000F3E0
+431+  0000              RG8SAV: EQU 0x0000FFE7
+432+  0000              RG9SAV: EQU 0x0000FFE8
+433+  0000              ROWBUF: EQU 0x0000C2C0
+434+  0000              RR1: EQU 0x000062A4
+435+  0000              RR2: EQU 0x000062A9
+436+  0000              RSLREG: EQU 0x00000138
+437+  0000              RV1: EQU 0x00004681
+438+  0000              SC3L: EQU 0x0000478F
+439+  0000              SCALE3: EQU 0x0000478A
+440+  0000              SCC0: EQU 0x00004652
+441+  0000              SCC1: EQU 0x00004667
+442+  0000              SCC3: EQU 0x0000465D
+443+  0000              SCC4: EQU 0x00004664
+444+  0000              SCMP: EQU 0x000063A1
+445+  0000              SCORE: EQU 0x0000C519
+446+  0000              SD1: EQU 0x00004EFC
+447+  0000              SD2: EQU 0x00004F03
+448+  0000              SD3: EQU 0x00004F0A
+449+  0000              SD4: EQU 0x00004F0F
+450+  0000              SEL: EQU 0x0000C3F0
+451+  0000              SETFG: EQU 0x000047F3
+452+  0000              SETP2: EQU 0x00004472
+453+  0000              SETPAL: EQU 0x00004588
+454+  0000              SETPAL0: EQU 0x00004580
+455+  0000              SETPAL_FONY: EQU 0x00004C71
+456+  0000              SETPAL_GAME: EQU 0x0000458D
+457+  0000              SETPAL_LOGO: EQU 0x000045AE
+458+  0000              SETPAL_VICTORY: EQU 0x000042BE
+459+  0000              SETSPRCOL: EQU 0x000045E4
+460+  0000              SETUP_CART_COLS: EQU 0x00004635
+461+  0000              SET_BORDER: EQU 0x000045B9
+462+  0000              SFP1: EQU 0x00004D74
+463+  0000              SFXD_BAD: EQU 0x00004CDD
+464+  0000              SFXD_BOMB: EQU 0x00004CED
+465+  0000              SFXD_CATCH: EQU 0x00004CBE
+466+  0000              SFXD_KICK: EQU 0x00004D16
+467+  0000              SFXD_LOSE: EQU 0x00004D3B
+468+  0000              SFXD_OVER: EQU 0x00004D56
+469+  0000              SFXD_TICK: EQU 0x00004D50
+470+  0000              SFXD_WIN: EQU 0x00004D21
+471+  0000              SFXPTR: EQU 0x0000C3A8
+472+  0000              SFXT: EQU 0x0000C3AA
+473+  0000              SFX_BAD: EQU 0x00000001
+474+  0000              SFX_BOMB: EQU 0x00000007
+475+  0000              SFX_CATCH: EQU 0x00000000
+476+  0000              SFX_DUR50: EQU 0x00004EF5
+477+  0000              SFX_KICK: EQU 0x00000002
+478+  0000              SFX_LOSE: EQU 0x00000004
+479+  0000              SFX_OVER: EQU 0x00000006
+480+  0000              SFX_PLAY: EQU 0x00004D6B
+481+  0000              SFX_TABLE: EQU 0x00004CAE
+482+  0000              SFX_TICK: EQU 0x00000005
+483+  0000              SFX_WIN: EQU 0x00000003
+484+  0000              SG.ADJ: EQU 0x000051D5
+485+  0000              SG.AL: EQU 0x000051EB
+486+  0000              SG.ARPC: EQU 0x0000C441
+487+  0000              SG.ARPI: EQU 0x0000C442
+488+  0000              SG.ARPON: EQU 0x0000C440
+489+  0000              SG.ARPST: EQU 0x00005075
+490+  0000              SG.ARPUPD: EQU 0x00004F59
+491+  0000              SG.AU1: EQU 0x00004F67
+492+  0000              SG.BUILD: EQU 0x000050CF
+493+  0000              SG.CD1: EQU 0x00005046
+494+  0000              SG.CD2: EQU 0x00005096
+495+  0000              SG.CD3: EQU 0x000050BF
+496+  0000              SG.CHORDS: EQU 0x0000601A
+497+  0000              SG.CO1: EQU 0x00005042
+498+  0000              SG.CO2: EQU 0x0000508F
+499+  0000              SG.CO3: EQU 0x000050BB
+500+  0000              SG.CV: EQU 0x0000C410
+501+  0000              SG.DC: EQU 0x0000C402
+502+  0000              SG.DEND: EQU 0x000051D0
+503+  0000              SG.DRUM: EQU 0x00005154
+504+  0000              SG.DT: EQU 0x0000C401
+505+  0000              SG.EN4: EQU 0x00004FA8
+506+  0000              SG.EN5: EQU 0x00004FC0
+507+  0000              SG.EN6: EQU 0x00004FD2
+508+  0000              SG.FRM: EQU 0x0000C400
+509+  0000              SG.HAT: EQU 0x00005168
+510+  0000              SG.IL: EQU 0x00004FDD
+511+  0000              SG.KICK: EQU 0x000051A6
+512+  0000              SG.KP: EQU 0x00005207
+513+  0000              SG.KV: EQU 0x00005211
+514+  0000              SG.NOISE: EQU 0x0000519D
+515+  0000              SG.NOTES: EQU 0x00005F9A
+516+  0000              SG.PER: EQU 0x0000C420
+517+  0000              SG.PLAYING: EQU 0x0000C444
+518+  0000              SG.R1: EQU 0x0000501D
+519+  0000              SG.R2: EQU 0x000050CB
+520+  0000              SG.RB: EQU 0x0000C430
+521+  0000              SG.RJ0: EQU 0x00005014
+522+  0000              SG.ROW: EQU 0x00004FF8
+523+  0000              SG.ROWFR: EQU 0x0000C443
+524+  0000              SG.S2: EQU 0x00004FE2
+525+  0000              SG.SCP: EQU 0x000051F8
+526+  0000              SG.SL: EQU 0x000051F2
+527+  0000              SG.SM: EQU 0x00005199
+528+  0000              SG.SNARE: EQU 0x00005176
+529+  0000              SG.SPTR: EQU 0x0000C403
+530+  0000              SG.STA: EQU 0x0000C408
+531+  0000              SG.START: EQU 0x00004F11
+532+  0000              SG.STB: EQU 0x0000C409
+533+  0000              SG.STC: EQU 0x0000C40A
+534+  0000              SG.STOP: EQU 0x00004F2E
+535+  0000              SG.SUBL: EQU 0x000051EF
+536+  0000              SG.T0: EQU 0x00004FF3
+537+  0000              SG.T1: EQU 0x00004FF4
+538+  0000              SG.TICK: EQU 0x00004F8F
+539+  0000              SG.TITLE: EQU 0x00005216
+540+  0000              SG.V1: EQU 0x00005106
+541+  0000              SG.V3: EQU 0x00005119
+542+  0000              SG.V4: EQU 0x00005136
+543+  0000              SG.VIB: EQU 0x000051FC
+544+  0000              SG.WIN: EQU 0x00006041
+545+  0000              SG.WL: EQU 0x00005149
+546+  0000              SG.ZAP: EQU 0x00005204
+547+  0000              SH1: EQU 0x000045D5
+548+  0000              SHADOW_PTR: EQU 0x00006698
+549+  0000              SHS1: EQU 0x00006CC3
+550+  0000              SII_1: EQU 0x00006C83
+551+  0000              SINE: EQU 0x00007EC2
+552+  0000              SND_QUIET: EQU 0x00004DED
+553+  0000              SO1: EQU 0x000063FF
+554+  0000              SONGDIV: EQU 0x0000C3D6
+555+  0000              SONGON: EQU 0x0000C3D5
+556+  0000              SONG_GO: EQU 0x00006D82
+557+  0000              SONG_POLL: EQU 0x00004AB7
+558+  0000              SONG_START: EQU 0x00006D7A
+559+  0000              SONG_START_WIN: EQU 0x00006D7F
+560+  0000              SONG_STOP: EQU 0x00006D8F
+561+  0000              SONG_UPDATE: EQU 0x00006D96
+562+  0000              SOUND_INIT: EQU 0x00004DE6
+563+  0000              SOUND_UPDATE: EQU 0x00004D89
+564+  0000              SO_FREE: EQU 0x0000640E
+565+  0000              SO_HI_L: EQU 0x000064C9
+566+  0000              SO_HI_OK: EQU 0x000064CA
+567+  0000              SO_LO_M: EQU 0x000064AE
+568+  0000              SO_LO_OK: EQU 0x000064AF
+569+  0000              SO_M0: EQU 0x0000643A
+570+  0000              SO_POS: EQU 0x00006493
+571+  0000              SO_R2: EQU 0x00006474
+572+  0000              SO_R2B: EQU 0x00006484
+573+  0000              SO_R2C: EQU 0x0000648A
+574+  0000              SO_R2D: EQU 0x00006490
+575+  0000              SO_RANGE: EQU 0x000064CE
+576+  0000              SO_RR: EQU 0x000064D3
+577+  0000              SO_STAR: EQU 0x0000645C
+578+  0000              SO_Y: EQU 0x00006425
+579+  0000              SP1: EQU 0x00004754
+580+  0000              SPAWNT: EQU 0x0000C3A1
+581+  0000              SPAWN_OBJ: EQU 0x000063F5
+582+  0000              SPF0: EQU 0x00004696
+583+  0000              SPF1: EQU 0x0000469D
+584+  0000              SPL0: EQU 0x00004AC0
+585+  0000              SPL1: EQU 0x00004AC7
+586+  0000              SPRITE_PATS: EQU 0x0000786A
+587+  0000              SPRITE_PATS_END: EQU 0x0000790A
+588+  0000              SPRSH: EQU 0x0000C280
+589+  0000              SPR_ATT: EQU 0x0000EE00
+590+  0000              SPR_COL: EQU 0x0000EC00
+591+  0000              SPR_HIDE_ALL: EQU 0x000045D0
+592+  0000              SPR_HIDE_ALL_SHADOW: EQU 0x00006CBE
+593+  0000              SPR_INIT_ICONS: EQU 0x00006C70
+594+  0000              SPR_PAT: EQU 0x0000F000
+595+  0000              SPR_PATTERNS: EQU 0x00004748
+596+  0000              SPR_PATTERNS_FLIP: EQU 0x0000468B
+597+  0000              SPR_UPDATE: EQU 0x000045C0
+598+  0000              SSC1: EQU 0x000045F8
+599+  0000              SSC2: EQU 0x00004600
+600+  0000              SSC3: EQU 0x00004607
+601+  0000              SSC_BOMB: EQU 0x000045FE
+602+  0000              SSC_W: EQU 0x0000460B
+603+  0000              ST1: EQU 0x0000706B
+604+  0000              ST2: EQU 0x00007081
+605+  0000              ST3: EQU 0x00007092
+606+  0000              ST4: EQU 0x00007097
+607+  0000              ST5: EQU 0x000070CB
+608+  0000              ST6: EQU 0x000070E3
+609+  0000              ST7: EQU 0x00007109
+610+  0000              STARTLV: EQU 0x0000C3BA
+611+  0000              STAR_GONE: EQU 0x00006682
+612+  0000              STATE: EQU 0x0000C3B5
+613+  0000              STG: EQU 0x000000E8
+614+  0000              STORY: EQU 0x0000702B
+615+  0000              STORY_HEAD: EQU 0x00007031
+616+  0000              STORY_TIMED: EQU 0x00007124
+617+  0000              ST_BOMBS: EQU 0x0000714D
+618+  0000              ST_LINES: EQU 0x00007155
+619+  0000              ST_LINES0: EQU 0x00007068
+620+  0000              ST_SPRITES: EQU 0x00007095
+621+  0000              ST_STARS: EQU 0x00007145
+622+  0000              SU6: EQU 0x00006DB5
+623+  0000              SU_END: EQU 0x00004DD9
+624+  0000              SU_MIX: EQU 0x00004DD4
+625+  0000              SU_NEXT: EQU 0x00004D9A
+626+  0000              SU_TONE: EQU 0x00004DD2
+627+  0000              SW0: EQU 0x00007126
+628+  0000              SW1: EQU 0x0000712B
+629+  0000              SW9: EQU 0x00007141
+630+  0000              TCOLV: EQU 0x0000C3B1
+631+  0000              TFG2B: EQU 0x0000C3BD
+632+  0000              TFG2H: EQU 0x0000C3BB
+633+  0000              TFG2L: EQU 0x0000C3BC
+634+  0000              TFGB: EQU 0x0000C38E
+635+  0000              TFGH: EQU 0x0000C38C
+636+  0000              TFGL: EQU 0x0000C38D
+637+  0000              TH9: EQU 0x00006E3A
+638+  0000              TIMELEFT: EQU 0x0000C399
+639+  0000              TIMI_HOOK: EQU 0x00006E22
+640+  0000              TITLE: EQU 0x000040B9
+641+  0000              TMPK: EQU 0x0000C3AB
+642+  0000              TPW: EQU 0x00004115
+643+  0000              TSC: EQU 0x0000C38F
+644+  0000              TSTART: EQU 0x00004137
+645+  0000              TSTART2: EQU 0x0000413F
+646+  0000              TSTR: EQU 0x0000C3AF
+647+  0000              TS_01: EQU 0x0000717D
+648+  0000              TS_02: EQU 0x00007194
+649+  0000              TS_03: EQU 0x000071A9
+650+  0000              TS_04: EQU 0x000071BF
+651+  0000              TS_05: EQU 0x000071D9
+652+  0000              TS_06: EQU 0x000071F1
+653+  0000              TS_07: EQU 0x00007204
+654+  0000              TS_08: EQU 0x0000721B
+655+  0000              TS_09: EQU 0x00007234
+656+  0000              TS_10: EQU 0x0000724E
+657+  0000              TS_11: EQU 0x00007266
+658+  0000              TS_12: EQU 0x00007283
+659+  0000              TS_13: EQU 0x00007292
+660+  0000              TX: EQU 0x0000C38A
+661+  0000              TXS: EQU 0x0000C3B2
+662+  0000              TXT_CATCH: EQU 0x00006CD8
+663+  0000              TXT_DONE1: EQU 0x00007405
+664+  0000              TXT_DONE2: EQU 0x00007414
+665+  0000              TXT_EMPTY: EQU 0x00006CD0
+666+  0000              TXT_GO1: EQU 0x00007434
+667+  0000              TXT_IN: EQU 0x00006CE6
+668+  0000              TXT_LEVEL: EQU 0x00006CD1
+669+  0000              TXT_LIVES: EQU 0x00006834
+670+  0000              TXT_MP: EQU 0x000073F2
+671+  0000              TXT_MS: EQU 0x000073EC
+672+  0000              TXT_NO: EQU 0x00006CF7
+673+  0000              TXT_PRESS: EQU 0x00006CFA
+674+  0000              TXT_PWK: EQU 0x00007002
+675+  0000              TXT_PWL: EQU 0x000073FB
+676+  0000              TXT_PWT: EQU 0x00006FF3
+677+  0000              TXT_PWW: EQU 0x0000701C
+678+  0000              TXT_SEC: EQU 0x00006CEA
+679+  0000              TXT_SLASH: EQU 0x00006832
+680+  0000              TXT_STARS: EQU 0x0000682B
+681+  0000              TXT_STARS2: EQU 0x00006CDF
+682+  0000              TXT_SUB: EQU 0x000073DE
+683+  0000              TXT_TIME: EQU 0x00006826
+684+  0000              TXT_TITLE: EQU 0x000073CF
+685+  0000              TXT_UP1: EQU 0x0000741F
+686+  0000              TXT_UP2: EQU 0x0000742A
+687+  0000              TXT_V1: EQU 0x0000743E
+688+  0000              TXT_V2: EQU 0x0000744E
+689+  0000              TXT_V3: EQU 0x00007464
+690+  0000              TXT_V4: EQU 0x00007480
+691+  0000              TXT_YES: EQU 0x00006CF3
+692+  0000              TY: EQU 0x0000C38B
+693+  0000              UDON: EQU 0x0000C3F4
+694+  0000              UNPACK: EQU 0x00004A17
+695+  0000              UO_B1: EQU 0x000065DE
+696+  0000              UO_BAD: EQU 0x000065D6
+697+  0000              UO_BS: EQU 0x000065EB
+698+  0000              UO_HIDE: EQU 0x00006662
+699+  0000              UO_KILL: EQU 0x00006600
+700+  0000              UO_LIM: EQU 0x00006613
+701+  0000              UO_LP: EQU 0x00006501
+702+  0000              UO_M2: EQU 0x00006582
+703+  0000              UO_MSET: EQU 0x00006588
+704+  0000              UO_NEXT: EQU 0x00006676
+705+  0000              UO_NOCORE: EQU 0x0000665E
+706+  0000              UO_NOHIT: EQU 0x00006609
+707+  0000              UO_NOMORPH: EQU 0x00006599
+708+  0000              UO_P0: EQU 0x0000655F
+709+  0000              UO_SH: EQU 0x0000654F
+710+  0000              UO_SHOW: EQU 0x00006620
+711+  0000              UO_SL: EQU 0x00006558
+712+  0000              UO_T1: EQU 0x0000654B
+713+  0000              UO_TRI: EQU 0x00006543
+714+  0000              UO_X: EQU 0x00006560
+715+  0000              UPDATE_OBJS: EQU 0x000064F9
+716+  0000              UP_A: EQU 0x0000C388
+717+  0000              UP_END: EQU 0x00004AAF
+718+  0000              UP_GETBIT: EQU 0x00004ADA
+719+  0000              UP_GETBITEXX: EQU 0x00004ADE
+720+  0000              UP_GETLEN: EQU 0x00004A46
+721+  0000              UP_IYV: EQU 0x0000C3ED
+722+  0000              UP_LEN: EQU 0x0000C384
+723+  0000              UP_LENOK: EQU 0x00004A69
+724+  0000              UP_LIT: EQU 0x00004A3B
+725+  0000              UP_LOOP: EQU 0x00004A3D
+726+  0000              UP_LUS: EQU 0x00004A4C
+727+  0000              UP_MODE2: EQU 0x00004A8E
+728+  0000              UP_MODE3: EQU 0x00004A88
+729+  0000              UP_MODE4: EQU 0x00004A82
+730+  0000              UP_MODE5: EQU 0x00004A7C
+731+  0000              UP_MODE6: EQU 0x00004A76
+732+  0000              UP_MODES: EQU 0x00004AE4
+733+  0000              UP_N: EQU 0x0000C389
+734+  0000              UP_OFF: EQU 0x0000C386
+735+  0000              UP_OFFS: EQU 0x00004A9E
+736+  0000              UP_POLL: EQU 0x00004AB1
+737+  0000              UP_SRC: EQU 0x0000C382
+738+  0000              VAR: EQU 0x0000C380
+739+  0000              VDPW: EQU 0x0000455D
+740+  0000              VICFR: EQU 0x0000C3C6
+741+  0000              VICPH: EQU 0x0000C3C5
+742+  0000              VICTORY: EQU 0x000041CE
+743+  0000              VIC_LOOP: EQU 0x00004235
+744+  0000              VIC_LOWPAL: EQU 0x00004296
+745+  0000              VIC_NA: EQU 0x00004277
+746+  0000              VIC_POLL: EQU 0x0000424F
+747+  0000              VIC_SH: EQU 0x000077DA
+748+  0000              VIC_SPLIT: EQU 0x00000085
+749+  0000              VRD: EQU 0x000044A9
+750+  0000              VWR: EQU 0x00004493
+751+  0000              VWR_DE: EQU 0x000044BD
+752+  0000              V_ACC: EQU 0x0000C3DB
+753+  0000              V_CS: EQU 0x0000C3D7
+754+  0000              V_FR: EQU 0x0000C3DD
+755+  0000              V_MAX: EQU 0x0000C3DF
+756+  0000              V_NCS: EQU 0x0000C3D9
+757+  0000              V_NMAX: EQU 0x0000C3E1
+758+  0000              V_RND: EQU 0x0000C380
+759+  0000              V_SPR: EQU 0x0000C3E3
+760+  0000              WAITC: EQU 0x0000C3AD
+761+  0000              WAITVB: EQU 0x000062AD
+762+  0000              WAIT_CE: EQU 0x000044C3
+763+  0000              WAIT_FIRE: EQU 0x00006885
+764+  0000              WAIT_FIRE_T: EQU 0x000068A7
+765+  0000              WAIT_FRAMES: EQU 0x00006877
+766+  0000              WCE1: EQU 0x000044CE
+767+  0000              WCE2: EQU 0x000044DF
+768+  0000              WF1: EQU 0x00006885
+769+  0000              WF2: EQU 0x00006894
+770+  0000              WRTVDP: EQU 0x00000047
+771+  0000              WT1: EQU 0x000068A7
+772+  0000              WT2: EQU 0x000068BC
+773+  0000              WT3: EQU 0x000068FC
+774+  0000              WT_FIRE: EQU 0x00006905
+775+  0000              WT_IDLE: EQU 0x000068E4
+776+  0000              WT_TO: EQU 0x00006902
+777+  0000              YD1: EQU 0x000063C2
+778+  0000              YDISP: EQU 0x000063B1
+779+  0000
+# file closed: main.sym
+  7   0000                      ORG     HSM_ORG
+  8   BE49 C3 BF BE             JP      HM_END                  ; HSM_END
+  9   BE4C C3 4F BE             JP      HM_SHOW                 ; HSM_SHOW
+ 10   BE4F
+ 11   BE4F              ; ---- the high-score table; C = 1: with "PRESS FIRE"; the row HSPOS is shown in the other colour ----
+ 12   BE4F              HM_SHOW:
+ 13   BE4F C5                   PUSH    BC
+ 14   BE50 CD 31 70             CALL    STORY_HEAD
+ 15   BE53 21 AF BF             LD      HL,HM_T5
+ 16   BE56 3E 02                LD      A,2
+ 17   BE58 06 34                LD      B,52
+ 18   BE5A 0E 02                LD      C,2
+ 19   BE5C CD 41 73             CALL    HM_LINE
+ 20   BE5F 3E 54                LD      A,84
+ 21   BE61 32 8B C3             LD      (TY),A
+ 22   BE64 06 00                LD      B,0
+ 23   BE66 C5           HS1:    PUSH    BC
+ 24   BE67 78                   LD      A,B
+ 25   BE68 CD 34 73             CALL    HM_PTR
+ 26   BE6B 11 20 C0             LD      DE,LINEBUF
+ 27   BE6E 78                   LD      A,B
+ 28   BE6F C6 31                ADD     A,'1'
+ 29   BE71 12                   LD      (DE),A
+ 30   BE72 13                   INC     DE
+ 31   BE73 3E 20                LD      A,' '
+ 32   BE75 12                   LD      (DE),A
+ 33   BE76 13                   INC     DE
+ 34   BE77 01 03 00             LD      BC,3
+ 35   BE7A ED B0                LDIR                            ; the name
+ 36   BE7C 3E 20                LD      A,' '
+ 37   BE7E 12                   LD      (DE),A
+ 38   BE7F 13                   INC     DE
+ 39   BE80 7E                   LD      A,(HL)
+ 40   BE81 23                   INC     HL
+ 41   BE82 66                   LD      H,(HL)
+ 42   BE83 6F                   LD      L,A
+ 43   BE84 CD FB 72             CALL    HM_NUMS
+ 44   BE87 C1                   POP     BC
+ 45   BE88 C5                   PUSH    BC
+ 46   BE89 3A 1B C5             LD      A,(HSPOS)
+ 47   BE8C B8                   CP      B
+ 48   BE8D 3E 05                LD      A,5
+ 49   BE8F 20 02                JR      NZ,HS2
+ 50   BE91 3E 02                LD      A,2
+ 51   BE93 21 20 C0     HS2:    LD      HL,LINEBUF
+ 52   BE96 CD A8 48             CALL    PRINT_CENTER_SH
+ 53   BE99 3A 8B C3             LD      A,(TY)
+ 54   BE9C C6 16                ADD     A,22
+ 55   BE9E 32 8B C3             LD      (TY),A
+ 56   BEA1 C1                   POP     BC
+ 57   BEA2 04                   INC     B
+ 58   BEA3 78                   LD      A,B
+ 59   BEA4 FE 05                CP      5
+ 60   BEA6 38 BE                JR      C,HS1
+ 61   BEA8 C1                   POP     BC
+ 62   BEA9 79                   LD      A,C
+ 63   BEAA B7                   OR      A
+ 64   BEAB 28 0C                JR      Z,HS3
+ 65   BEAD 21 BB BF             LD      HL,HM_T6
+ 66   BEB0 3E 01                LD      A,1
+ 67   BEB2 06 C8                LD      B,200
+ 68   BEB4 0E 01                LD      C,1
+ 69   BEB6 CD 41 73             CALL    HM_LINE
+ 70   BEB9 21 EA BF     HS3:    LD      HL,HM_POS
+ 71   BEBC C3 95 70             JP      ST_SPRITES
+ 72   BEBF
+ 73   BEBF              ; ---- game over / game won: does the score make the table? Insert, ask the name, show the table ----
+ 74   BEBF              HM_END:
+ 75   BEBF 2A 19 C5             LD      HL,(SCORE)
+ 76   BEC2 7C                   LD      A,H
+ 77   BEC3 B5                   OR      L
+ 78   BEC4 C8                   RET     Z
+ 79   BEC5 06 00                LD      B,0
+ 80   BEC7 DD 21 00 C5          LD      IX,HSTAB
+ 81   BECB DD 5E 03     HE1:    LD      E,(IX+3)
+ 82   BECE DD 56 04             LD      D,(IX+4)
+ 83   BED1 2A 19 C5             LD      HL,(SCORE)
+ 84   BED4 B7                   OR      A
+ 85   BED5 ED 52                SBC     HL,DE
+ 86   BED7 38 02                JR      C,HE2
+ 87   BED9 20 0C                JR      NZ,HE3                  ; score > entry: found
+ 88   BEDB 11 05 00     HE2:    LD      DE,5
+ 89   BEDE DD 19                ADD     IX,DE
+ 90   BEE0 04                   INC     B
+ 91   BEE1 78                   LD      A,B
+ 92   BEE2 FE 05                CP      5
+ 93   BEE4 38 E5                JR      C,HE1
+ 94   BEE6 C9                   RET                             ; not in the top 5
+ 95   BEE7 78           HE3:    LD      A,B
+ 96   BEE8 32 1B C5             LD      (HSPOS),A
+ 97   BEEB 4F                   LD      C,A
+ 98   BEEC 3E 04                LD      A,4
+ 99   BEEE 91                   SUB     C
+100   BEEF 28 0F                JR      Z,HE4
+101   BEF1 4F                   LD      C,A
+102   BEF2 87                   ADD     A,A
+103   BEF3 87                   ADD     A,A
+104   BEF4 81                   ADD     A,C
+105   BEF5 4F                   LD      C,A
+106   BEF6 06 00                LD      B,0
+107   BEF8 21 13 C5             LD      HL,HSTAB+19
+108   BEFB 11 18 C5             LD      DE,HSTAB+24
+109   BEFE ED B8                LDDR                            ; the entries below move down one place
+110   BF00 3A 1B C5     HE4:    LD      A,(HSPOS)
+111   BF03 CD 34 73             CALL    HM_PTR
+112   BF06 22 20 C5             LD      (KIBUF),HL
+113   BF09 3E 20                LD      A,' '
+114   BF0B 77                   LD      (HL),A
+115   BF0C 23                   INC     HL
+116   BF0D 77                   LD      (HL),A
+117   BF0E 23                   INC     HL
+118   BF0F 77                   LD      (HL),A
+119   BF10 23                   INC     HL
+120   BF11 ED 5B 19 C5          LD      DE,(SCORE)
+121   BF15 73                   LD      (HL),E
+122   BF16 23                   INC     HL
+123   BF17 72                   LD      (HL),D
+124   BF18 CD 31 70             CALL    STORY_HEAD
+125   BF1B 21 A4 BF             LD      HL,HM_ET
+126   BF1E CD 4E 73             CALL    HM_TXTS
+127   BF21 2A 19 C5             LD      HL,(SCORE)
+128   BF24 06 5C                LD      B,92
+129   BF26 CD 63 73             CALL    HM_NUMLINE
+130   BF29 3E 03                LD      A,SFX_WIN
+131   BF2B CD 6B 4D             CALL    SFX_PLAY
+132   BF2E AF                   XOR     A
+133   BF2F 32 F2 C3             LD      (PWCNT),A
+134   BF32 21 71 BF             LD      HL,HM_FIELD
+135   BF35 22 22 C5             LD      (KIDRAW),HL
+136   BF38 3E 03                LD      A,3
+137   BF3A 32 24 C5             LD      (KIMAX),A
+138   BF3D 3E 01                LD      A,1
+139   BF3F 32 25 C5             LD      (KIMIN),A
+140   BF42 32 26 C5             LD      (KIDIG),A
+141   BF45 CD 71 BF             CALL    HM_FIELD
+142   BF48 CD 73 45             CALL    DISP_ON
+143   BF4B CD 33 6F             CALL    KEYIN
+144   BF4E 3A F2 C3             LD      A,(PWCNT)               ; letters that were typed and deleted again become spaces
+145   BF51 5F                   LD      E,A
+146   BF52 16 00                LD      D,0
+147   BF54 2A 20 C5             LD      HL,(KIBUF)
+148   BF57 19                   ADD     HL,DE
+149   BF58 7B           HE5:    LD      A,E
+150   BF59 FE 03                CP      3
+151   BF5B 30 06                JR      NC,HE6
+152   BF5D 36 20                LD      (HL),' '
+153   BF5F 23                   INC     HL
+154   BF60 1C                   INC     E
+155   BF61 18 F5                JR      HE5
+156   BF63 0E 01        HE6:    LD      C,1                     ; the table, the new entry in the other colour
+157   BF65 CD 4F BE             CALL    HM_SHOW
+158   BF68 CD 85 68             CALL    WAIT_FIRE
+159   BF6B 3E FF                LD      A,$FF
+160   BF6D 32 1B C5             LD      (HSPOS),A
+161   BF70 C9                   RET
+162   BF71
+163   BF71              ; HM_FIELD: the letters typed so far (_ for the rest), scale 2, centred at y = 152
+164   BF71              HM_FIELD:
+165   BF71 2A 20 C5             LD      HL,(KIBUF)
+166   BF74 11 20 C0             LD      DE,LINEBUF
+167   BF77 3A F2 C3             LD      A,(PWCNT)
+168   BF7A 4F                   LD      C,A
+169   BF7B 06 03                LD      B,3
+170   BF7D 79           HF1:    LD      A,C
+171   BF7E B7                   OR      A
+172   BF7F 3E 5F                LD      A,'_'
+173   BF81 28 02                JR      Z,HF2
+174   BF83 7E                   LD      A,(HL)
+175   BF84 0D                   DEC     C
+176   BF85 12           HF2:    LD      (DE),A
+177   BF86 13                   INC     DE
+178   BF87 23                   INC     HL
+179   BF88 10 F3                DJNZ    HF1
+180   BF8A AF                   XOR     A
+181   BF8B 12                   LD      (DE),A
+182   BF8C 06 48                LD      B,72
+183   BF8E 0E 98                LD      C,152
+184   BF90 16 30                LD      D,48
+185   BF92 1E 12                LD      E,18
+186   BF94 AF                   XOR     A
+187   BF95 CD 34 45             CALL    FILLR
+188   BF98 21 20 C0             LD      HL,LINEBUF
+189   BF9B 3E 02                LD      A,2
+190   BF9D 06 98                LD      B,152
+191   BF9F 0E 02                LD      C,2
+192   BFA1 C3 41 73             JP      HM_LINE
+193   BFA4
+194   BFA4 3C 02 02     HM_ET:  DB      60,2,2
+195   BFA7 C6 BF                DW      HM_T7
+196   BFA9 82 01 01             DB      130,1,1
+197   BFAC D6 BF                DW      HM_T8
+198   BFAE 00                   DB      0
+199   BFAF 48 49 47 48  HM_T5:  DB      "HIGH SCORES",0
+199   BFB3 20 53 43 4F
+199   BFB7 52 45 53 00
+200   BFBB 50 52 45 53  HM_T6:  DB      "PRESS FIRE",0
+200   BFBF 53 20 46 49
+200   BFC3 52 45 00
+201   BFC6 4E 45 57 20  HM_T7:  DB      "NEW HIGH SCORE!",0
+201   BFCA 48 49 47 48
+201   BFCE 20 53 43 4F
+201   BFD2 52 45 21 00
+202   BFD6 45 4E 54 45  HM_T8:  DB      "ENTER YOUR INITIALS",0
+202   BFDA 52 20 59 4F
+202   BFDE 55 52 20 49
+202   BFE2 4E 49 54 49
+202   BFE6 41 4C 53 00
+203   BFEA              ; sprite positions (y, x): 4 stars, 4 bombs; beside the table, never over it
+204   BFEA 50 0A 96 E4  HM_POS: DB      80,10, 150,228, 192,10, 112,228
+204   BFEE C0 0A 70 E4
+205   BFF2 68 0C 52 E4          DB      104,12, 82,228, 172,226, 140,8
+205   BFF6 AC E2 8C 08
+206   BFFA
+# file closed: hsmod.asm

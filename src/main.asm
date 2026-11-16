@@ -75,6 +75,7 @@ IN1:    LD      (HZLIM),A
         XOR     A
         LD      (QSPR),A
         CALL    HOOK_INSTALL            ; the tune is played from the BIOS interrupt hooks
+        CALL    HS_INIT
         XOR     A
         LD      (SFXPTR),A
         LD      (SFXPTR+1),A
@@ -137,8 +138,7 @@ TPW:    CALL    PW_ENTRY
         CALL    SONG_STOP
         LD      A,(PWLV)
         LD      (LEVEL),A
-        LD      A,3
-        LD      (LIVES),A
+        CALL    NEWGAME                 ; score 0, 3 lives
         JP      NEXT_ATTEMPT
 TSTART: LD      A,1
         CALL    STORY
@@ -146,8 +146,7 @@ TSTART: LD      A,1
 TSTART2: CALL   SONG_STOP
         LD      A,(STARTLV)
         LD      (LEVEL),A
-        LD      A,3
-        LD      (LIVES),A
+        CALL    NEWGAME
 
 NEXT_ATTEMPT:
         CALL    LOAD_LEVEL
@@ -167,6 +166,8 @@ NEXT_ATTEMPT:
         LD      (STATE),A
         LD      BC,140
         CALL    WAIT_FRAMES
+        LD      HL,HSB_ORG              ; time bonus: seconds left x level number -> score
+        CALL    HSB_CALL
         LD      A,(LEVEL)
         INC     A
         LD      (LEVEL),A
@@ -197,6 +198,8 @@ FAILED:
         LD      A,3
         LD      (STATE),A
         CALL    WAIT_FIRE
+        LD      HL,HSM_END              ; high score? name entry + table
+        CALL    HSM_CALL
         JP      TITLE
 
 VICTORY:
@@ -285,6 +288,8 @@ VIC_NA: LD      (VICFR),A
         JR      VIC_LOOP                ; win-screen-only build: stay on this screen
         ELSE
         CALL    SONG_STOP
+        LD      HL,HSM_END
+        CALL    HSM_CALL
         JP      TITLE
         ENDIF
 
@@ -320,11 +325,18 @@ SETPAL_VICTORY:
 ; ------------------------------------------------------------
 ; ATTRACT: random level played by the computer, title tune keeps playing. Z on return = fire was pressed
 ATTRACT:
+        LD      C,0                     ; no prompt
+        LD      HL,HSM_SHOW             ; high scores (10 s), then the story, then the demo level; fire starts the game
+        CALL    HSM_CALL
+        CALL    STORY_TIMED
+        OR      A
+        JR      NZ,AT_FIRE
         XOR     A
-        CALL    STORY                   ; story screen first, no prompt
+        CALL    STORY                   ; story screen, no prompt
         CALL    STORY_TIMED
         OR      A
         JR      Z,AT_GO
+AT_FIRE:
         LD      A,2                     ; fire: start the game
         LD      (RESULT),A
         CP      2
@@ -547,10 +559,10 @@ SETP2:
         INCLUDE "game.asm"
         INCLUDE "pw.asm"
         INCLUDE "story.asm"
+        INCLUDE "hs.asm"
 
 TXT_TITLE: DB   "SHOOTING STARS",0
 TXT_SUB:   DB   "(C) FONY 2026",0
-TXT_START: DB   "PRESS FIRE TO START",0
 TXT_MS:    DB   "START",0
 TXT_MP:    DB   "PASSWORD",0
 TXT_PWL:   DB   "PASSWORD ",0
@@ -559,7 +571,6 @@ TXT_DONE2: DB   "WELL DONE!",0
 TXT_UP1:   DB   "TIME IS UP",0
 TXT_UP2:   DB   "TRY AGAIN",0
 TXT_GO1:   DB   "GAME OVER",0
-TXT_GO2:   DB   "BETTER LUCK NEXT TIME",0
 TXT_V1:    DB   "CONGRATULATIONS",0
 TXT_V2:    DB   "ALL STARS ARE CAUGHT!",0
 TXT_V3:    DB   "YOU ARE A TRUE STAR CATCHER",0

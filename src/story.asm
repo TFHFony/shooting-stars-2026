@@ -6,6 +6,10 @@
 ; screen with a few stars and bombs (same sprites as in the game: star body + white core, bomb).
 STORY:
         PUSH    AF
+        CALL    STORY_HEAD
+        JR      ST_LINES0
+; STORY_HEAD: state 5, screen cleared, "SHOOTING STARS (C) FONY 2026" on top (also used by the high-score screens)
+STORY_HEAD:
         LD      A,5
         LD      (STATE),A
         CALL    DISP_OFF
@@ -27,6 +31,8 @@ STORY:
         LD      HL,TXT_SUB
         LD      A,2
         CALL    PRINT_CENTER_SH
+        RET
+ST_LINES0:
         LD      HL,ST_LINES
 ST1:    LD      A,(HL)
         OR      A
@@ -51,7 +57,11 @@ ST2:    POP     AF
         LD      HL,TXT_PRESS
         LD      A,1
         CALL    PRINT_CENTER_SH
-ST3:    ; sprite colours: planes 0..3 white cores, 4..7 star bodies, 8..11 bombs
+ST3:    LD      HL,ST_STARS
+; ST_SPRITES: HL = 8 positions (y, x): 4 stars, then 4 bombs. Sprite colours: planes 0..3 white cores, 4..7 star bodies,
+; 8..11 bombs; then the screen is switched on.
+ST_SPRITES:
+        PUSH    HL
         XOR     A
 ST4:    PUSH    AF
         LD      B,0
@@ -88,8 +98,8 @@ ST5:    PUSH    AF
         JR      NZ,ST5
         ; sprite attributes
         CALL    SPR_HIDE_ALL_SHADOW
+        POP     HL
         LD      IX,SPRSH
-        LD      HL,ST_STARS
         LD      B,4
 ST6:    LD      A,(HL)
         INC     HL
