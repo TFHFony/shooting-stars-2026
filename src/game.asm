@@ -198,6 +198,11 @@ YDISP:
         LD      A,B
         JR      NZ,YD1
         DEC     A
+        LD      B,A
+        LD      A,(QSPR)
+        LD      C,A
+        LD      A,B
+        SUB     C                       ; quake: the picture scrolls up by QSPR lines, the sprites with it
         RET
 YD1:    LD      A,207
         SUB     B
@@ -1067,6 +1072,9 @@ QUAKE_STEP:
         LD      A,(LV_QUAKE)
         OR      A
         RET     Z
+        LD      A,(DIAGV)
+        OR      A
+        JP      Z,QUAKE_NEW
         LD      A,(QKT)
         DEC     A
         LD      (QKT),A
@@ -1080,6 +1088,13 @@ QK1:    LD      (QKT),A
         LD      A,(LV_QUAKE)
         CALL    QRND                    ; vertical offset
         LD      B,A
+        XOR     A
+        LD      (QSPR),A
+        PUSH    BC
+        LD      B,A
+        LD      C,23
+        CALL    VDPW                    ; (switched back from the R#23 shake: scroll 0)
+        POP     BC
         LD      A,(ADJ0)
         RRCA
         RRCA
@@ -1107,6 +1122,7 @@ QK1:    LD      (QKT),A
         CALL    VDPW
         LD      A,(LV_QUAKE)
         CALL    QRND                    ; push the cart
+QK_PUSH:
         LD      B,A
         LD      A,(CXH)
         BIT     7,B
@@ -1122,8 +1138,79 @@ QK_NEG: ADD     A,B
         XOR     A
 QK_ST:  LD      (CXH),A
         RET
+; DIAG_KEYS: key 1 = vertical shake through R#23 (new), key 2 = through R#18 (old); read from keyboard matrix row 0
+DIAG_KEYS:
+        IN      A,($AA)
+        AND     $F0
+        OUT     ($AA),A                 ; row 0
+        IN      A,($A9)
+        LD      B,A
+        LD      C,0
+        BIT     1,B
+        JR      Z,DK_SET
+        INC     C
+        BIT     2,B
+        RET     NZ
+DK_SET: LD      A,C
+        LD      (DIAGV),A
+        RET
+; QUAKE_NEW: wilder quake. The vertical shake (+-2q lines) goes through the vertical scroll register R#23, not through
+; R#18: the display adjust of R#18 moves the frame interrupt, which made the tune run uneven. R#18 only does the horizontal
+; shake (+-q). The sprites move along with the scroll (YDISP), the rows below the picture are black (see CLR_BELOW).
+QUAKE_NEW:
+        LD      A,(QKT)
+        DEC     A
+        LD      (QKT),A
+        RET     NZ
+        LD      A,(HZLIM)
+        CP      60
+        LD      A,3
+        JR      NZ,QN1
+        INC     A
+QN1:    LD      (QKT),A
+        LD      A,(LV_QUAKE)
+        ADD     A,A
+        CALL    QRND                    ; vertical scroll -2q..+2q
+        LD      (QSPR),A
+        LD      B,A
+        LD      C,23
+        CALL    VDPW
+        LD      A,(LV_QUAKE)
+        CALL    QRND                    ; horizontal offset -q..+q
+        LD      B,A
+        LD      A,(ADJ0)
+        ADD     A,B
+        AND     15
+        LD      B,A
+        LD      A,(ADJ0)
+        AND     $F0
+        OR      B
+        LD      B,A
+        LD      C,18
+        CALL    VDPW
+        LD      A,(LV_QUAKE)
+        CALL    QRND                    ; push the cart -q..+q (as before: the difficulty stays)
+        JP      QK_PUSH
+
+; CLR_BELOW: rows 212..255 of page 0 black (the scroll shows them)
+CLR_BELOW:
+        XOR     A
+        LD      (FX),A
+        LD      (FW),A
+        LD      (FC),A
+        LD      A,212
+        LD      (FY),A
+        LD      A,44
+        LD      (FH),A
+        JP      FILL
+
 ; QUAKE_END: R#18 back to the value found at start-up
 QUAKE_END:
+        XOR     A
+        LD      (QSPR),A
+        LD      B,A
+        LD      C,23
+        CALL    VDPW
         LD      A,(ADJ0)
         LD      B,A
         LD      C,18

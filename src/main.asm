@@ -43,6 +43,15 @@ INIT:
         LD      B,0
         LD      C,7
         CALL    VDPW                    ; backdrop colour 0
+        LD      B,$DF
+        LD      C,5
+        CALL    VDPW                    ; sprite attribute table $EE00 (bits A14..A7)
+        LD      B,1
+        LD      C,11
+        CALL    VDPW                    ; ... A16, A15
+        LD      B,30
+        LD      C,6
+        CALL    VDPW                    ; sprite patterns $F000
         CALL    GICINI
         DI
         CALL    SOUND_INIT
@@ -63,6 +72,9 @@ IN1:    LD      (HZLIM),A
         LD      (REVF),A
         LD      (ATT),A
         LD      (SONGON),A
+        XOR     A
+        LD      (DIAGV),A
+        LD      (QSPR),A
         CALL    HOOK_INSTALL            ; the tune is played from the BIOS interrupt hooks
         XOR     A
         LD      (SFXPTR),A
@@ -73,6 +85,8 @@ IN1:    LD      (HZLIM),A
         ENDIF
         IFNDEF WINONLY
         CALL    INTRO                   ; FONY PRESENTS start-up screen
+        DI
+        CALL    SPR_PATTERNS            ; the intro used all of VRAM page 1
         ENDIF
 ; ------------------------------------------------------------
 TITLE:
@@ -341,6 +355,9 @@ PLAY_LEVEL:
         CALL    FADE_SET                ; palette black: the level fades in
         LD      A,(LV_BG)
         CALL    LOADIMG
+        LD      A,(LV_QUAKE)
+        OR      A
+        CALL    NZ,CLR_BELOW            ; quake scroll shows the rows below the picture
         XOR     A
         LD      (UDON),A
         LD      A,(LV_FLAGS)
@@ -401,7 +418,10 @@ PL_LOOP:
 PL_NORM:
         CALL    SOUND_UPDATE
         CALL    READ_DIR
-PL_GO:  CALL    QUAKE_STEP
+PL_GO:  LD      A,(LV_QUAKE)
+        OR      A
+        CALL    NZ,DIAG_KEYS
+        CALL    QUAKE_STEP
         CALL    MOVE_CART
         CALL    CART_SPRITES
         CALL    UPDATE_OBJS

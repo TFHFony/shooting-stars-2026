@@ -26,12 +26,16 @@ H_TIMI  EQU $FD9F
 R15SH   EQU $C450       ; 2 while the VDP status register select (R#15) is 2 in WAIT_CE, else 0
 OLDK    EQU $C451       ; 6: copy of the old H.KEYI hook + RET
 OLDT    EQU $C457       ; 6: copy of the old H.TIMI hook + RET
+DIAGV   EQU $C45D       ; quake test variant (keys 1 / 2 while a quake level runs): 0 = vertical shake with R#23 (scroll), 1 = old R#18
+QSPR    EQU $C45F       ; signed vertical scroll of the current quake step (lines): the sprites move along
 BANK1   EQU $6000       ; ASCII16 bank register for $4000-$7FFF
 BANK2   EQU $7000       ; ASCII16 bank register for $8000-$BFFF
 
-SPR_COL EQU $7400       ; sprite colour table (SCREEN 5)
-SPR_ATT EQU $7600
-SPR_PAT EQU $7800
+; sprite tables: the top of VRAM page 1 ($EC00..$F7FF, above the 212 rows of the upside-down copy) so that the rows
+; 212..255 of page 0 are free (HUD staging, the black rows the quake scroll shows). R#5 = $DF, R#11 = 1, R#6 = 30.
+SPR_COL EQU $EC00       ; sprite colour table (SCREEN 5)
+SPR_ATT EQU $EE00
+SPR_PAT EQU $F000
 
 CARTY   EQU 184         ; sprite top of the cart
 HIDEY   EQU 224         ; Y for a hidden sprite (216 would end the list!)
@@ -140,7 +144,7 @@ SEL     EQU VAR+112     ; title menu: 0 START, 1 PASSWORD
 MNUP    EQU VAR+113
 PWCNT   EQU VAR+114
 PWLV    EQU VAR+115
-STG     EQU 214         ; hidden lines below the picture where HUD fields are drawn before they are copied up
+STG     EQU 232         ; hidden lines below the picture where HUD fields are drawn before they are copied up
 UDON    EQU VAR+116     ; 1 while an upside-down level is on (flipped sprite patterns / colour tables)
 REVF    EQU VAR+117     ; 1 = left/right reversed right now
 INTFR   EQU VAR+100     ; intro scroll fraction (50 Hz)
