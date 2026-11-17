@@ -1489,7 +1489,16 @@ SONG_GO:
 SONG_STOP:
         XOR     A
         LD      (SONGON),A
-        JP      SOUND_INIT              ; silence and restore the mixer for the game's sound effects
+        LD      E,$B8                   ; mixer for the game's sound effects
+        LD      A,7
+        CALL    PSGW
+        LD      E,0                     ; all three channels silent, also in the demo (SND_QUIET leaves the tune alone there)
+        LD      A,8
+        CALL    PSGW
+        LD      A,9
+        CALL    PSGW
+        LD      A,10
+        JP      PSGW
 SONG_UPDATE:
         LD      A,(SONGON)
         OR      A
