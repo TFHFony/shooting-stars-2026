@@ -286,6 +286,7 @@ VIC_NA: LD      (VICFR),A
         JR      VIC_LOOP                ; win-screen-only build: stay on this screen
         ELSE
         CALL    SONG_STOP
+        CALL    HM_WIN
         CALL    HM_END
         JP      TITLE
         ENDIF

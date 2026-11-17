@@ -65,6 +65,37 @@ HS2:    LD      HL,LINEBUF
 HS3:    LD      HL,HM_POS
         JP      ST_SPRITES
 
+; ---- the game is won: final score, stars dancing on small circles ----
+HM_WIN:
+        CALL    STORY_HEAD
+        LD      HL,HM_WT
+        CALL    HM_TXTS
+        LD      HL,(SCORE)
+        LD      B,112
+        CALL    HM_NUMLINE
+        LD      HL,HM_T6
+        LD      A,1
+        LD      B,200
+        LD      C,1
+        CALL    HM_LINE
+        LD      HL,HM_WPOS
+        CALL    ST_SPRITES
+        JP      WAIT_FIRE
+
+HM_WT:  DB      56,2,2
+        DW      HM_W1
+        DB      94,1,1
+        DW      HM_W2
+        DB      152,1,5
+        DW      HM_W3
+        DB      0
+HM_W1:  DB      "VICTORY!",0
+HM_W2:  DB      "FINAL SCORE",0
+HM_W3:  DB      "THANKS FOR PLAYING",0
+; sprite positions (y, x): 4 stars beside the text, the 4 bombs stay out of sight
+HM_WPOS: DB     62,14, 62,226, 112,6, 112,234
+         DB     224,0, 224,0, 224,0, 224,0
+
 ; ---- game over / game won: does the score make the table? Insert, ask the name, show the table ----
 HM_END:
         LD      HL,(SCORE)

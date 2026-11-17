@@ -137,9 +137,11 @@ And a look at every level:
 ## You win!
 
 Complete level 21 and you get a special end screen with a spacecraft, a pile of caught stars and a victory tune.
-Press fire; if your score is in the top 5 you can enter your initials, then you return to the title screen.
+Press fire and your **final score** is shown with four stars dancing around it; press fire again, and if your score is in the top 5 you can enter your initials, then you return to the title screen.
 
 ![Win screen](docs/win.png)
+
+![Final score](docs/winscore.png)
 
 ## Tips
 
