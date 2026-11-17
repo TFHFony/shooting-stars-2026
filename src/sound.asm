@@ -3,7 +3,7 @@
 ; note = frames, periodLo, periodHi, volume, noise(0=none); list ends with 0
 ; ============================================================
 SFX_TABLE:
-        DW      SFXD_CATCH,SFXD_BAD,SFXD_KICK,SFXD_WIN,SFXD_LOSE,SFXD_TICK,SFXD_OVER,SFXD_BOMB
+        DW      SFXD_CATCH,SFXD_BAD,SFXD_KICK,SFXD_WIN,SFXD_LOSE,SFXD_TICK,SFXD_OVER,SFXD_BOMB,SFXD_BIP
 
 SFXD_CATCH:                     ; bright "pling" with a decaying tail
         DB      2,$34,0,15,0
@@ -48,6 +48,9 @@ SFXD_LOSE:
 SFXD_TICK:
         DB      2,$30,0,10,0
         DB      0
+SFXD_BIP:                       ; one short beep per second of the time bonus
+        DB      2,$28,0,13,0
+        DB      0
 SFXD_OVER:
         DB      12,$80,0,14,0
         DB      12,$A0,0,14,0
@@ -77,6 +80,18 @@ SFP1:   POP     AF
         XOR     A
         LD      (SFXT),A
         RET
+
+; SFX_STOP: a running effect is cut off and channel A is silent (the tune, if any, is not touched)
+SFX_STOP:
+        LD      HL,(SFXPTR)
+        LD      A,H
+        OR      L
+        RET     Z
+        LD      HL,0
+        LD      (SFXPTR),HL
+        LD      E,0
+        LD      A,8
+        JP      PSGW
 
 SOUND_UPDATE:
         LD      HL,(SFXPTR)

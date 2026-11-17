@@ -36,9 +36,9 @@ HB1:    LD      A,(BSEC)
         LD      HL,(SCORE)
         ADD     HL,DE
         LD      (SCORE),HL
-        LD      A,SFX_CATCH
+        LD      A,SFX_BIP
         CALL    SFX_PLAY
-        LD      BC,2
+        LD      BC,4
         CALL    WAIT_FRAMES
         JR      HB1
 HB9:    LD      BC,90

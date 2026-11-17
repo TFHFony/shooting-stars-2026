@@ -121,10 +121,6 @@ TITLE:
         CALL    Z,SONG_START            ; after a demo the tune just keeps playing
         CALL    WAIT_FIRE_T             ; 0 = START, 2 = PASSWORD, 1 = 30 s idle
         OR      A
-        PUSH    AF
-        CP      1
-        CALL    NZ,SONG_STOP            ; fire: the tune stops at once
-        POP     AF
         JR      Z,TSTART
         CP      2
         JR      Z,TPW

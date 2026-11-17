@@ -857,7 +857,7 @@ WF2:    CALL    WAITVB
         CALL    READ_FIRE
         OR      A
         JR      Z,WF2
-        RET
+        JP      SFX_STOP                ; an effect still sounding (game over tones, ...) stops with the fire button
 
 ; WAIT_FIRE_T: like WAIT_FIRE for the title, but A = 1 after 30 s without fire (-> demo), A = 0 when fire pressed
 WAIT_FIRE_T:
