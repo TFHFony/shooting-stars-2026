@@ -88,6 +88,9 @@ LI1:    PUSH    BC
         EX      DE,HL                   ; HL = packed source
         LD      DE,DECBUF
         CALL    UNPACK
+        LD      A,(UP_MIR)
+        OR      A
+        CALL    NZ,MIRROR_CHUNK
         POP     HL                      ; HL = vram destination
         CALL    VWR
         LD      HL,DECBUF
@@ -110,4 +113,47 @@ LI4:    POP     HL
         POP     BC
         DJNZ    LI1
         RET
-IMGTAB: DW      GFX_SCREEN51,GFX_SCREEN52,GFX_SCREEN53,GFX_SCREEN54,GFX_SHSTARS,GFX_VICTORY,GFX_FONYLOGO,GFX_PRESENTS,GFX_SCREEN55
+; MIRROR_CHUNK: every row of the unpacked chunk (IMG_LEN / 128 rows of 256 pixels) turned left <-> right: bytes in reverse
+; order, the two pixels of each byte swapped
+MIRROR_CHUNK:
+        LD      A,(IMG_LEN)
+        RLCA
+        AND     1
+        LD      B,A
+        LD      A,(IMG_LEN+1)
+        ADD     A,A
+        ADD     A,B                     ; rows
+        LD      (UP_N),A
+        LD      HL,DECBUF
+MR_ROW: CALL    SONG_POLL
+        LD      D,H
+        LD      E,L
+        LD      BC,127
+        ADD     HL,BC
+        EX      DE,HL                   ; HL = first byte of the row, DE = last
+        LD      B,64
+MR1:    LD      A,(HL)
+        RLCA
+        RLCA
+        RLCA
+        RLCA
+        LD      C,A
+        LD      A,(DE)
+        RLCA
+        RLCA
+        RLCA
+        RLCA
+        LD      (HL),A
+        LD      A,C
+        LD      (DE),A
+        INC     HL
+        DEC     DE
+        DJNZ    MR1
+        LD      BC,64
+        ADD     HL,BC                   ; next row
+        LD      A,(UP_N)
+        DEC     A
+        LD      (UP_N),A
+        JR      NZ,MR_ROW
+        RET
+IMGTAB: DW      GFX_SCREEN51,GFX_SCREEN52,GFX_SCREEN53,GFX_SCREEN54,GFX_SHSTARS,GFX_VICTORY,GFX_FONYLOGO,GFX_PRESENTS

@@ -362,7 +362,20 @@ PLAY_LEVEL:
         LD      D,0
         CALL    FADE_SET                ; palette black: the level fades in
         LD      A,(LV_BG)
+        RLCA
+        RLCA
+        AND     3                       ; bit 6 of the bg byte: mirror left/right, bit 7: upside down
+        PUSH    AF
+        AND     1
+        LD      (UP_MIR),A
+        LD      A,(LV_BG)
+        AND     $3F
         CALL    LOADIMG
+        XOR     A
+        LD      (UP_MIR),A
+        POP     AF
+        AND     2
+        CALL    NZ,FLIP_SCREEN
         LD      A,(LV_QUAKE)
         OR      A
         CALL    NZ,CLR_BELOW            ; quake scroll shows the rows below the picture

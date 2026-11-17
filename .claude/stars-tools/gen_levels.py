@@ -5,6 +5,7 @@ CARTY=184; CS=3.0; ICE_FACTOR=0.55; HUDBOT=12
 def L(**k):
     k.setdefault('quake',0)
     k.setdefault('flags',0)
+    k.setdefault('mir',0)
     return k
 LEVELS=[
  L(bg=0,hue=0,n=5, t=25,spd=1.25,path=0,sh=0,rate=0.0,maxobj=1,sint=34,rule=0,bomb=0, mper=0, mmode=0,ice=0,good=0,bad=None, t1="CATCH THE FALLING STARS",t2="USE CURSORS OR JOYSTICK"),
@@ -19,16 +20,20 @@ LEVELS=[
  L(bg=1,hue=2,n=10,t=60,spd=2.00,path=1,sh=2,rate=1.0,maxobj=2,sint=36,rule=2,bomb=0, mper=70,mmode=2,ice=0,good=2,bad=(0,0),t1="STARS CHANGE COLOUR",t2="CATCH THEM WHEN GREEN"),
  L(bg=2,hue=3,n=14,t=45,spd=2.75,path=1,sh=1,rate=0.9,maxobj=3,sint=30,rule=1,bomb=60,mper=0, mmode=0,ice=1,good=0,bad=(1,3),t1="ICE, BOMBS AND SPEED",t2=""),
  L(bg=3,hue=4,n=15,t=60,spd=3.00,path=2,sh=1,rate=1.0,maxobj=3,sint=26,rule=3,bomb=50,mper=40,mmode=1,ice=0,good=0,bad=(0,3),t1="FAST AND TRICKY",t2="KEEP YOUR EYES OPEN"),
- L(bg=8,hue=6,n=20,t=25,spd=2.00,path=1,sh=2,rate=1.0,maxobj=2,sint=36,rule=0,bomb=0, mper=0, mmode=0,ice=0,good=0,bad=None, quake=2,t1="SPACEQUAKE!",t2="THE WHOLE SCREEN SHAKES"),
- L(bg=8,hue=7,n=22,t=30,spd=2.50,path=2,sh=1,rate=1.0,maxobj=3,sint=30,rule=1,bomb=60,mper=0, mmode=0,ice=0,good=0,bad=(1,3),quake=3,t1="QUAKE AND BOMBS",t2="STEADY NOW"),
- L(bg=8,hue=0,n=15,t=40,spd=2.25,path=1,sh=2,rate=1.0,maxobj=2,sint=34,rule=1,bomb=50,mper=0, mmode=0,ice=1,good=0,bad=(1,3),quake=2,t1="ICE AND QUAKE",t2="HOLD ON TIGHT"),
- L(bg=8,hue=5,n=15,t=65,spd=3.00,path=2,sh=1,rate=1.0,maxobj=3,sint=26,rule=3,bomb=50,mper=40,mmode=1,ice=0,good=0,bad=(0,3),quake=4,t1="THE BIG TEST!",t2="GOOD LUCK"),
- L(bg=8,hue=3,n=15,t=65,spd=3.00,path=2,sh=1,rate=1.0,maxobj=3,sint=26,rule=3,bomb=50,mper=40,mmode=1,ice=0,good=0,bad=(0,3),quake=4,flags=1,t1="LEFT IS RIGHT!",t2="THE CONTROLS ARE REVERSED"),
+ L(bg=0,hue=6,n=20,t=25,spd=2.00,path=1,sh=2,rate=1.0,maxobj=2,sint=36,rule=0,bomb=0, mper=0, mmode=0,ice=0,good=0,bad=None, quake=2,t1="SPACEQUAKE!",t2="THE WHOLE SCREEN SHAKES"),
+ L(bg=1,hue=7,n=22,t=30,spd=2.50,path=2,sh=1,rate=1.0,maxobj=3,sint=30,rule=1,bomb=60,mper=0, mmode=0,ice=0,good=0,bad=(1,3),quake=3,t1="QUAKE AND BOMBS",t2="STEADY NOW"),
+ L(bg=2,hue=0,n=15,t=40,spd=2.25,path=1,sh=2,rate=1.0,maxobj=2,sint=34,rule=1,bomb=50,mper=0, mmode=0,ice=1,good=0,bad=(1,3),quake=2,t1="ICE AND QUAKE",t2="HOLD ON TIGHT"),
+ L(bg=3,hue=5,n=15,t=65,spd=3.00,path=2,sh=1,rate=1.0,maxobj=3,sint=26,rule=3,bomb=50,mper=40,mmode=1,ice=0,good=0,bad=(0,3),quake=4,t1="THE BIG TEST!",t2="GOOD LUCK"),
+ L(bg=1,hue=3,n=15,t=65,spd=3.00,path=2,sh=1,rate=1.0,maxobj=3,sint=26,rule=3,bomb=50,mper=40,mmode=1,ice=0,good=0,bad=(0,3),quake=4,flags=1,t1="LEFT IS RIGHT!",t2="THE CONTROLS ARE REVERSED"),
  L(bg=2,hue=7,n=15,t=65,spd=3.00,path=2,sh=1,rate=1.0,maxobj=3,sint=26,rule=3,bomb=50,mper=40,mmode=1,ice=0,good=0,bad=(0,3),quake=0,flags=2,t1="EVERYTHING IS UPSIDE DOWN!",t2="THE STARS RISE FROM BELOW"),
  L(bg=3,hue=1,n=15,t=65,spd=3.00,path=2,sh=1,rate=1.0,maxobj=3,sint=26,rule=3,bomb=50,mper=40,mmode=1,ice=0,good=0,bad=(0,3),quake=0,flags=3,t1="UPSIDE DOWN AND REVERSED!",t2="NOW YOU STEER BACKWARDS"),
  L(bg=0,hue=4,n=12,t=70,spd=3.00,path=2,sh=1,rate=1.0,maxobj=3,sint=26,rule=3,bomb=50,mper=40,mmode=1,ice=0,good=0,bad=(0,3),quake=0,flags=6,t1="ALMOST AT THE END!",t2="THE CONTROLS KEEP FLIPPING"),
  L(bg=2,hue=2,n=8,t=75,spd=3.00,path=2,sh=1,rate=1.0,maxobj=3,sint=26,rule=3,bomb=50,mper=40,mmode=1,ice=1,good=0,bad=(0,3),quake=0,flags=6,t1="THE FINAL TEST!",t2="NOW ALSO ON ICE"),
 ]
+# the same four backgrounds come back mirrored: 0 as drawn, 1 left/right, 2 upside down, 3 both (bit 6 / bit 7 of the bg byte)
+# (the upside-down levels 18..21 are flipped by the game already, so they only use 0 and 1)
+MIR=[0,0,0,0, 1,1,1,1, 2,2,2,2, 3,3,3,3, 1, 0,1,0,1]
+for _i,_m in enumerate(MIR): LEVELS[_i]['mir']=_m
 def amp(l):
     return 0 if l['path']==0 else (127>>l['sh'] if l['path']==1 else 64>>l['sh'])
 def ampmax(l):   # the sine path: some stars swing twice as wide (shift one less, at least 1)
@@ -53,7 +58,7 @@ def main():
         print('L%2d lat %.2f px/f  fall %.1fs  reach %3d  need~%4.1fs of %ds'%(i+1,lat,free_t,reach,need/ (l['maxobj']**0.5),l['t']))
         bs,bc=l['bad'] if l['bad'] else (0,255)
         out.append('        ; level %d'%(i+1))
-        out.append('        DB %d,%d,%d,%d'%(l['bg'],l['hue'],l['n'],l['t']))
+        out.append('        DB %d,%d,%d,%d'%(l['bg']|(l['mir']&1)<<6|(l['mir']>>1)<<7,l['hue'],l['n'],l['t']))
         out.append('        DW %d'%fall)
         out.append('        DB %d,%d'%(l['path'],l['sh']))
         out.append('        DW %d'%rate)

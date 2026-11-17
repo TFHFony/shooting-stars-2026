@@ -33,7 +33,7 @@ LEVELS:
         DB 1,3,0,0
         DW LT3A,LT3B
         ; level 5
-        DB 0,4,9,30
+        DB 64,4,9,30
         DW 512
         DB 2,1
         DW 256
@@ -41,7 +41,7 @@ LEVELS:
         DB 1,3,0,0
         DW LT4A,LT4B
         ; level 6
-        DB 1,5,10,40
+        DB 65,5,10,40
         DW 384
         DB 1,2
         DW 256
@@ -49,7 +49,7 @@ LEVELS:
         DB 0,0,0,0
         DW LT5A,LT5B
         ; level 7
-        DB 2,6,10,35
+        DB 66,6,10,35
         DW 512
         DB 1,2
         DW 307
@@ -57,7 +57,7 @@ LEVELS:
         DB 0,255,0,0
         DW LT6A,LT6B
         ; level 8
-        DB 3,7,10,50
+        DB 67,7,10,50
         DW 448
         DB 1,3
         DW 256
@@ -65,7 +65,7 @@ LEVELS:
         DB 0,3,0,0
         DW LT7A,LT7B
         ; level 9
-        DB 0,1,12,50
+        DB 128,1,12,50
         DW 640
         DB 2,1
         DW 256
@@ -73,7 +73,7 @@ LEVELS:
         DB 1,3,0,0
         DW LT8A,LT8B
         ; level 10
-        DB 1,2,10,60
+        DB 129,2,10,60
         DW 512
         DB 1,2
         DW 256
@@ -81,7 +81,7 @@ LEVELS:
         DB 0,0,0,0
         DW LT9A,LT9B
         ; level 11
-        DB 2,3,14,45
+        DB 130,3,14,45
         DW 704
         DB 1,1
         DW 230
@@ -89,7 +89,7 @@ LEVELS:
         DB 1,3,0,0
         DW LT10A,LT10B
         ; level 12
-        DB 3,4,15,60
+        DB 131,4,15,60
         DW 768
         DB 2,1
         DW 256
@@ -97,7 +97,7 @@ LEVELS:
         DB 0,3,0,0
         DW LT11A,LT11B
         ; level 13
-        DB 8,6,20,25
+        DB 192,6,20,25
         DW 512
         DB 1,2
         DW 256
@@ -105,7 +105,7 @@ LEVELS:
         DB 0,255,2,0
         DW LT12A,LT12B
         ; level 14
-        DB 8,7,22,30
+        DB 193,7,22,30
         DW 640
         DB 2,1
         DW 256
@@ -113,7 +113,7 @@ LEVELS:
         DB 1,3,3,0
         DW LT13A,LT13B
         ; level 15
-        DB 8,0,15,40
+        DB 194,0,15,40
         DW 576
         DB 1,2
         DW 256
@@ -121,7 +121,7 @@ LEVELS:
         DB 1,3,2,0
         DW LT14A,LT14B
         ; level 16
-        DB 8,5,15,65
+        DB 195,5,15,65
         DW 768
         DB 2,1
         DW 256
@@ -129,7 +129,7 @@ LEVELS:
         DB 0,3,4,0
         DW LT15A,LT15B
         ; level 17
-        DB 8,3,15,65
+        DB 65,3,15,65
         DW 768
         DB 2,1
         DW 256
@@ -145,7 +145,7 @@ LEVELS:
         DB 0,3,0,2
         DW LT17A,LT17B
         ; level 19
-        DB 3,1,15,65
+        DB 67,1,15,65
         DW 768
         DB 2,1
         DW 256
@@ -161,7 +161,7 @@ LEVELS:
         DB 0,3,0,6
         DW LT19A,LT19B
         ; level 21
-        DB 2,2,8,75
+        DB 66,2,8,75
         DW 768
         DB 2,1
         DW 256
