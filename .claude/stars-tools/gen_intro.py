@@ -73,7 +73,7 @@ for y in range(PHH):
         v=out[y][x]+7 if out[y][x] else 0      # PRESENTS uses palette entries 8..10 (FONY uses 0..7)
         if xx%2==0: pres[y*128+xx//2]|=v<<4
         else: pres[y*128+xx//2]|=v
-PRES_PAL=[(0,0,0),(2,0,4),(5,2,7),(7,6,7)]
+PRES_PAL=[(0,0,0),(3,0,2),(5,3,4),(7,7,7)]   # the FONY logo colours: dark magenta, pink, white
 open(os.path.join(HERE,'fonylogo.raw'),'wb').write(fony)
 open(os.path.join(HERE,'presents.raw'),'wb').write(pres)
 json.dump({'fony':FONY_PAL,'pres':PRES_PAL,'fh':FH,'ph':PHH,'pw':PW,'px0':x0,'fw':w},open(os.path.join(HERE,'intro_pal.json'),'w'))
