@@ -65,7 +65,7 @@ VAR     EQU $C380
 V_RND   EQU VAR+0       ; 2
 UP_SRC  EQU VAR+2       ; 2
 UP_LEN  EQU VAR+4       ; 2
-UP_OFF  EQU VAR+6       ; 2
+UP_OFF  EQU VAR+6       ; 2: the last ZX0 offset, negative (unpacker)
 UP_A    EQU VAR+8
 UP_N    EQU VAR+9
 TX      EQU VAR+10

@@ -5,6 +5,7 @@ tools=os.path.join(here,'.claude','stars-tools')
 if '--assets' in sys.argv or not os.path.exists('src/gfx.bin'):
     subprocess.check_call([sys.executable,os.path.join(tools,'gen_assets.py')],cwd=tools)
 subprocess.check_call([sys.executable,os.path.join(tools,'gen_levels.py')],cwd=tools)
+subprocess.check_call([sys.executable,os.path.join(tools,'gen_unpack.py')],cwd=tools)   # unrolled ZX0 decoder -> src/unpack_mega.inc
 subprocess.check_call([sys.executable,os.path.join(here,'winsong','make_win.py')],cwd=os.path.join(here,'winsong'))   # win tunes
 subprocess.check_call([sys.executable,os.path.join(here,'introsong','make_intro.py')],cwd=os.path.join(here,'introsong'))   # title tunes
 subprocess.check_call([sys.executable,os.path.join(tools,'make_song.py')],cwd=tools)   # title-screen song from starsong/
