@@ -58,9 +58,9 @@ GFX_VICTORY:
         DB 4
         DW 6784
         DB 3
-        DW $B81C,$0000
-        DB 1
-        DW $BD82,$1A80
+        DW $BEA8,$0000
+        DB 3
+        DW $B63F,$1A80
         DB 3
         DW $B335,$3500
         DB 3
@@ -76,7 +76,18 @@ GFX_PRESENTS:
         DB 1
         DW 4864
         DB 3
-        DW $B63F,$A800
+        DW $B834,$A800
+GFX_SCREEN55:
+        DB 4
+        DW 6784
+        DB 3
+        DW $BBE7,$0000
+        DB 1
+        DW $BD82,$1A80
+        DB 3
+        DW $BA11,$3500
+        DB 3
+        DW $BD66,$4F80
 NUM_DATA_BANKS EQU 3
 INTRO_PH EQU 38
 INTRO_FH EQU 70

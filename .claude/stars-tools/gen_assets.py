@@ -11,13 +11,15 @@ IJ=json.load(open(os.path.join(HERE,'intro_pal.json')))
 # name, rows, chunk_rows, vram base address
 IMAGES=[('SCREEN51',212,53,0),('SCREEN52',212,53,0),('SCREEN53',212,53,0),('SCREEN54',212,53,0),
         ('SHSTARS',212,53,0),('VICTORY',212,53,0),
-        ('FONYLOGO',IJ['fh'],35,0x8000),('PRESENTS',IJ['ph'],IJ['ph'],0x8000+80*128)]
+        ('FONYLOGO',IJ['fh'],35,0x8000),('PRESENTS',IJ['ph'],IJ['ph'],0x8000+80*128),
+        ('SCREEN55',212,53,0)]
 SPEC={n:(r,c,b) for n,r,c,b in IMAGES}
 IMGS=[n for n,_,_,_ in IMAGES]
 def src_bytes(f):
     if f=='VICTORY': return open(os.path.join(HERE,'victory.raw'),'rb').read()
     if f=='FONYLOGO': return open(os.path.join(HERE,'fonylogo.raw'),'rb').read()
     if f=='PRESENTS': return open(os.path.join(HERE,'presents.raw'),'rb').read()
+    if f=='SCREEN55': return open(os.path.join(HERE,'screen55.raw'),'rb').read()
     return open(os.path.join(ROOT,'Current',f+'.SC5'),'rb').read()[7:7+27136]
 def nchunks(f):
     r,c,b=SPEC[f]; return (r+c-1)//c
