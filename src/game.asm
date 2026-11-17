@@ -879,12 +879,14 @@ WAIT_FRAMES:
 
 WAIT_FIRE:
 WF1:    CALL    WAITVB
+        CALL    ST_ANIM
         CALL    SOUND_UPDATE
         CALL    RAND8
         CALL    READ_FIRE
         OR      A
         JR      NZ,WF1
 WF2:    CALL    WAITVB
+        CALL    ST_ANIM
         CALL    MUSIC_UPDATE
         CALL    SOUND_UPDATE
         CALL    RAND8

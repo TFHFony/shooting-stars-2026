@@ -10,6 +10,8 @@ STORY:
         JR      ST_LINES0
 ; STORY_HEAD: state 5, screen cleared, "SHOOTING STARS (C) FONY 2026" on top (also used by the high-score screens)
 STORY_HEAD:
+        XOR     A
+        LD      (STON),A
         LD      A,5
         LD      (STATE),A
         CALL    DISP_OFF
@@ -61,6 +63,11 @@ ST3:    LD      HL,ST_STARS
 ; ST_SPRITES: HL = 8 positions (y, x): 4 stars, then 4 bombs. Sprite colours: planes 0..3 white cores, 4..7 star bodies,
 ; 8..11 bombs; then the screen is switched on.
 ST_SPRITES:
+        LD      (STBASE),HL
+        XOR     A
+        LD      (STFR),A
+        INC     A
+        LD      (STON),A
         PUSH    HL
         XOR     A
 ST4:    PUSH    AF
@@ -130,6 +137,86 @@ ST7:    LD      A,(HL)
         CALL    SPR_UPDATE
         JP      DISP_ON
 
+; ST_ANIM: once per frame (after WAITVB) on the story / high-score screens: every star and bomb moves on a small
+; circle (radius 3), each with its own speed, direction and phase
+ST_ANIM:
+        LD      A,(STON)
+        OR      A
+        RET     Z
+        LD      A,(STATE)
+        CP      5
+        RET     NZ
+        LD      A,(STFR)
+        INC     A
+        LD      (STFR),A
+        LD      IY,(STBASE)
+        LD      IX,SPRSH
+        LD      C,0                     ; sprite 0..3 stars, 4..7 bombs
+STA1:   LD      A,(STFR)
+        LD      B,A
+        ADD     A,A                     ; angle = 2 x frame
+        BIT     0,C
+        JR      Z,STA2
+        ADD     A,B                     ; or 3 x frame
+STA2:   BIT     1,C
+        JR      Z,STA3
+        NEG                             ; the other way round
+STA3:   LD      B,A
+        LD      A,C
+        RRCA
+        RRCA
+        RRCA                            ; C x 32: own phase
+        ADD     A,B
+        LD      B,A                     ; B = angle
+        LD      HL,SINE
+        LD      E,A
+        LD      D,0
+        ADD     HL,DE
+        LD      A,(HL)
+        SRA     A
+        SRA     A
+        SRA     A
+        SRA     A
+        SRA     A                       ; dx = -3..3
+        ADD     A,(IY+1)
+        LD      (IX+1),A
+        LD      D,A                     ; D = new x
+        LD      A,B
+        ADD     A,64                    ; cosine
+        LD      E,A
+        PUSH    DE
+        LD      D,0
+        LD      HL,SINE
+        ADD     HL,DE
+        POP     DE
+        LD      A,(HL)
+        SRA     A
+        SRA     A
+        SRA     A
+        SRA     A
+        SRA     A
+        ADD     A,(IY+0)
+        LD      (IX+0),A
+        LD      E,A                     ; E = new y
+        LD      A,C
+        CP      4
+        JR      NC,STA4
+        LD      (IX+16),E               ; the star body follows the white core
+        LD      (IX+17),D
+STA4:   INC     IY
+        INC     IY
+        LD      DE,4
+        ADD     IX,DE
+        INC     C
+        LD      A,C
+        CP      4
+        JR      NZ,STA5
+        LD      DE,16
+        ADD     IX,DE
+STA5:   CP      8
+        JR      NZ,STA1
+        JP      SPR_UPDATE
+
 ; STORY_TIMED: wait 10 s (the title tune keeps playing). A = 1 when fire was pressed, 0 on time out
 STORY_TIMED:
         LD      C,10
@@ -138,6 +225,7 @@ SW0:    LD      A,(HZLIM)
         PUSH    BC
 SW1:    PUSH    BC
         CALL    WAITVB
+        CALL    ST_ANIM
         CALL    RAND8
         CALL    READ_FIRE
         POP     BC

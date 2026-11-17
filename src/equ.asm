@@ -38,6 +38,9 @@ KIDRAW  EQU $C522       ; 2: routine that redraws the field
 KIMAX   EQU $C524       ; maximum characters
 KIMIN   EQU $C525       ; minimum characters for ENTER
 KIDIG   EQU $C526       ; 1: digits are allowed too
+STON    EQU $C527       ; 1: the stars and bombs of the story / high-score screens are moving
+STFR    EQU $C528       ; frame counter of that movement
+STBASE  EQU $C529       ; 2: the 8 base positions (y, x)
 BANK1   EQU $6000       ; ASCII16 bank register for $4000-$7FFF
 BANK2   EQU $7000       ; ASCII16 bank register for $8000-$BFFF
 
