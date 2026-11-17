@@ -131,11 +131,8 @@ HM_BT:  DB      54,2,2
         DB      84,1,1
         DW      HM_T2
         DB      126,1,1
-        DW      HM_T3
-        DB      168,1,1
         DW      HM_T4
         DB      0
 HM_T1:  DB      "TIME BONUS",0
 HM_T2:  DB      "SECONDS LEFT",0
-HM_T3:  DB      "POINTS PER SECOND",0
 HM_T4:  DB      "SCORE",0

@@ -31,6 +31,8 @@ LEVELS=[
 ]
 def amp(l):
     return 0 if l['path']==0 else (127>>l['sh'] if l['path']==1 else 64>>l['sh'])
+def ampmax(l):   # the sine path: some stars swing twice as wide (shift one less, at least 1)
+    return (127>>max(1,l['sh']-1)) if l['path']==1 else amp(l)
 def lateral(l):
     a=amp(l); r=l['rate']
     if l['path']==1: return a*2*math.pi/256*r
@@ -55,7 +57,7 @@ def main():
         out.append('        DW %d'%fall)
         out.append('        DB %d,%d'%(l['path'],l['sh']))
         out.append('        DW %d'%rate)
-        out.append('        DB %d,%d,%d,%d,%d,%d,%d,%d,%d,%d'%(l['maxobj'],l['sint'],l['rule'],l['bomb'],l['mper'],l['mmode'],l['ice'],l['good'],reach,amp(l)))
+        out.append('        DB %d,%d,%d,%d,%d,%d,%d,%d,%d,%d'%(l['maxobj'],l['sint'],l['rule'],l['bomb'],l['mper'],l['mmode'],l['ice'],l['good'],reach,ampmax(l)))
         out.append('        DB %d,%d,%d,%d'%(bs,bc,l['quake'],l['flags']))
         out.append('        DW LT%dA,LT%dB'%(i,i))
         strs.append('LT%dA:  DB "%s",0\nLT%dB:  DB "%s",0'%(i,l['t1'],i,l['t2']))

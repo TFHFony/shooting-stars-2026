@@ -86,7 +86,7 @@ On levels 19, 20 and 21 the yellow parts of your craft turn **red** while the co
 
 ### Score and high scores
 
-Every second you have **left** when you complete a level is worth points: **1 point per second in level 1, 2 in level 2, and so on** (level 21: 21 points per second).
+Every second you have **left** when you complete a level is worth points: **1 point per second in level 1, 2 in level 2, and so on** (level 21: 21 points per second). Each counted second gives a short beep.
 After each completed level the **time bonus** screen counts your remaining seconds down while they are added to your score.
 A level you lose gives no points. Your score starts at 0 with every new game (also after entering a password).
 

@@ -11,11 +11,6 @@ HM_BONUS:
         CALL    STORY_HEAD
         LD      HL,HM_BT
         CALL    HM_TXTS
-        LD      A,(BPTS)
-        LD      L,A
-        LD      H,0
-        LD      B,138
-        CALL    HM_NUMLINE
         CALL    DISP_ON
 HB1:    LD      A,(BSEC)
         LD      L,A
@@ -23,7 +18,7 @@ HB1:    LD      A,(BSEC)
         LD      B,96
         CALL    HM_NUMLINE
         LD      HL,(SCORE)
-        LD      B,180
+        LD      B,138
         CALL    HM_NUMLINE
         LD      A,(BSEC)
         OR      A

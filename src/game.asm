@@ -273,6 +273,34 @@ SO_FREE:
 SO_Y:   LD      (IX+3),A
         LD      (IX+4),0
         LD      (IX+5),0
+        LD      A,(LV_SH)
+        LD      (IX+10),A               ; amplitude shift of this star (path 1: varies per star)
+        LD      (IX+11),0               ; 1 = swings the other way
+        LD      A,(LV_PATH)
+        CP      1
+        JR      NZ,SO_NOSW
+        CALL    RAND8                   ; sine path: each star gets its own amplitude and direction
+        LD      B,A
+        RLCA
+        AND     1
+        LD      (IX+11),A               ; bit 7: swings the other way
+        LD      A,B
+        AND     3
+        LD      C,A                     ; 0: bigger (1 in 4), 1/2: as the level says, 3: smaller (1 in 4)
+        LD      A,(LV_SH)
+        DEC     C
+        JR      Z,SO_SWOK
+        DEC     C
+        JR      Z,SO_SWOK
+        DEC     C
+        JR      Z,SO_SWSM
+        CP      2                       ; bigger: shift one less, but at least 1
+        JR      C,SO_SWOK
+        DEC     A
+        JR      SO_SWOK
+SO_SWSM: INC    A
+SO_SWOK: LD     (IX+10),A
+SO_NOSW:
         LD      A,(LV_MORPHP)
         OR      A
         JR      Z,SO_M0
@@ -430,7 +458,7 @@ UO_TRI: LD      A,D
 UO_T1:  AND     $7F
         SUB     64
 UO_SH:  LD      B,A
-        LD      A,(LV_SH)
+        LD      A,(IX+10)
         OR      A
         LD      C,A
         LD      A,B
@@ -440,7 +468,13 @@ UO_SL:  SRA     A
         JR      NZ,UO_SL
         JR      UO_X
 UO_P0:  XOR     A
-UO_X:   ADD     A,(IX+1)
+UO_X:   LD      B,A
+        LD      A,(IX+11)
+        OR      A
+        LD      A,B
+        JR      Z,UO_X2
+        NEG                             ; this star swings the other way
+UO_X2:  ADD     A,(IX+1)
         LD      (IX+9),A
         ; morph
         LD      A,(LV_MORPHP)
