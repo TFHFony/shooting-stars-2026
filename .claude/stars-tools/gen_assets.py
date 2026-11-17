@@ -156,7 +156,11 @@ def main():
         '................',
         '................',
         '................'])
-    pats=[star(),bomb(),cart_front,cart_body,star(16,4.3,1.9)]
+    def spark(arm):      # a small plus-shaped glitter, centre at (7,7)
+        g=[[0]*16 for _ in range(16)]
+        for k in range(-arm,arm+1): g[7][7+k]=1; g[7+k][7]=1
+        return g
+    pats=[star(),bomb(),cart_front,cart_body,star(16,4.3,1.9),spark(4),spark(2),spark(1)]
     with open(os.path.join(SRC,'sprites.inc'),'w') as o:
         o.write('; sprite patterns 16x16: star, bomb, cart front, cart body, star core\nSPRITE_PATS:\n')
         for p in pats:

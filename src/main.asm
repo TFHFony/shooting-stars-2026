@@ -378,6 +378,7 @@ PL_NOUD:
         AND     1
         LD      (REVF),A                ; start with normal or reversed controls
         CALL    SETUP_CART_COLS
+        CALL    SPARK_COLS
         CALL    CLEAR_OBJS
         XOR     A
         LD      (GOT),A
@@ -429,6 +430,7 @@ PL_GO:  CALL    QUAKE_STEP
         CALL    MOVE_CART
         CALL    CART_SPRITES
         CALL    UPDATE_OBJS
+        CALL    SPARK_UPDATE
         LD      A,(ATT)
         OR      A
         CALL    Z,FALL_SOUND

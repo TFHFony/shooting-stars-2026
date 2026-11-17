@@ -41,6 +41,9 @@ KIDIG   EQU $C526       ; 1: digits are allowed too
 STON    EQU $C527       ; 1: the stars and bombs of the story / high-score screens are moving
 STFR    EQU $C528       ; frame counter of that movement
 STBASE  EQU $C529       ; 2: the 8 base positions (y, x)
+SPKT    EQU $C52C       ; glitter: age in frames (0 = none)
+SPKP    EQU $C52D       ; glitter: sprite pattern of this frame
+SPKD    EQU $C530       ; 6 sparks x 8 bytes: x, y, vx, vy (8.8 fixed point)
 BANK1   EQU $6000       ; ASCII16 bank register for $4000-$7FFF
 BANK2   EQU $7000       ; ASCII16 bank register for $8000-$BFFF
 

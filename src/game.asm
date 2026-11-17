@@ -237,6 +237,8 @@ CART_SPRITES:
 ; object (16 bytes): +0 active, +1 x0, +2 y frac, +3 y, +4 phase lo, +5 phase hi,
 ;                    +6 colour, +7 shape, +8 morph timer, +9 current x
 CLEAR_OBJS:
+        XOR     A
+        LD      (SPKT),A                ; no glitter
         LD      HL,OBJ
         LD      DE,OBJ+1
         LD      BC,63
@@ -532,6 +534,13 @@ UO_NOMORPH:
         LD      A,(HUDDIRTY)
         OR      2
         LD      (HUDDIRTY),A
+        LD      A,(IX+9)
+        ADD     A,8
+        LD      B,A
+        LD      A,(IX+3)
+        ADD     A,8
+        LD      C,A
+        CALL    SPARK_SPAWN             ; glitter where the star was caught
         JR      UO_KILL
 UO_BAD:
         LD      A,(TIMELEFT)
@@ -630,6 +639,135 @@ UO_NEXT:
         ADD     IX,DE
         DEC     B
         JP      NZ,UO_LP
+        RET
+
+; ---- glitter: six sparks fly out of a caught star, fall a little and shrink (sprite planes 10..15) ----
+SPK_DIRS:                               ; vx, vy per spark (8.8 fixed point, pixels per frame)
+        DW      $0190,$FF40, $00B0,$FEC0, $FF50,$FEC0, $FE70,$FF40, $0100,$FFE0, $FF00,$FFE0
+; SPARK_SPAWN: B = centre x, C = centre y
+SPARK_SPAWN:
+        LD      IY,SPKD
+        LD      HL,SPK_DIRS
+        LD      E,6
+SPS1:   LD      (IY+0),0
+        LD      (IY+1),B
+        LD      (IY+2),0
+        LD      (IY+3),C
+        LD      A,(HL)
+        LD      (IY+4),A
+        INC     HL
+        LD      A,(HL)
+        LD      (IY+5),A
+        INC     HL
+        LD      A,(HL)
+        LD      (IY+6),A
+        INC     HL
+        LD      A,(HL)
+        LD      (IY+7),A
+        INC     HL
+        PUSH    BC
+        LD      BC,8
+        ADD     IY,BC
+        POP     BC
+        DEC     E
+        JR      NZ,SPS1
+        LD      A,1
+        LD      (SPKT),A
+        RET
+; SPARK_COLS: sprite colours of planes 10..15 (white, yellow, white, ...) -- once per level
+SPARK_COLS:
+        LD      A,10
+SPC1:   PUSH    AF
+        LD      B,0
+        LD      C,4                     ; white
+        BIT     0,A
+        JR      Z,SPC2
+        LD      C,0                     ; yellow
+SPC2:   CALL    SETSPRCOL
+        POP     AF
+        INC     A
+        CP      16
+        JR      NZ,SPC1
+        RET
+; SPARK_UPDATE: once per frame
+SPARK_UPDATE:
+        LD      A,(SPKT)
+        OR      A
+        RET     Z
+        INC     A
+        LD      (SPKT),A
+        CP      20
+        JP      NC,SPK_END
+        LD      B,20                    ; big, then smaller, then a dot
+        CP      6
+        JR      C,SPU0
+        LD      B,24
+        CP      12
+        JR      C,SPU0
+        LD      B,28
+SPU0:   LD      A,B
+        LD      (SPKP),A
+        LD      IX,SPKD
+        LD      IY,SPRSH+40
+        LD      B,6
+SPU1:   PUSH    BC
+        LD      L,(IX+0)
+        LD      H,(IX+1)
+        LD      E,(IX+4)
+        LD      D,(IX+5)
+        ADD     HL,DE
+        LD      (IX+0),L
+        LD      (IX+1),H
+        LD      B,H                     ; B = centre x
+        LD      L,(IX+2)
+        LD      H,(IX+3)
+        LD      E,(IX+6)
+        LD      D,(IX+7)
+        ADD     HL,DE
+        LD      (IX+2),L
+        LD      (IX+3),H
+        LD      C,H                     ; C = centre y
+        LD      HL,$0030                ; gravity
+        ADD     HL,DE
+        LD      (IX+6),L
+        LD      (IX+7),H
+        LD      A,B
+        CP      8
+        JP      C,SPU_H
+        CP      248
+        JP      NC,SPU_H
+        LD      A,C
+        CP      8
+        JP      C,SPU_H
+        CP      206
+        JP      NC,SPU_H
+        SUB     8
+        CALL    YDISP                   ; (keeps C, changes B)
+        LD      (IY+0),A
+        LD      A,(IX+1)
+        SUB     8
+        LD      (IY+1),A
+        LD      A,(SPKP)
+        LD      (IY+2),A
+        LD      (IY+3),0
+        JR      SPU_N
+SPU_H:  LD      (IY+0),HIDEY
+SPU_N:  LD      BC,8
+        ADD     IX,BC
+        LD      BC,4
+        ADD     IY,BC
+        POP     BC
+        DJNZ    SPU1
+        RET
+SPK_END:                                ; done: planes 10..15 back to "no more sprites"
+        XOR     A
+        LD      (SPKT),A
+        LD      HL,SPRSH+40
+        LD      B,6
+        LD      DE,4
+SPE1:   LD      (HL),216
+        ADD     HL,DE
+        DJNZ    SPE1
         RET
 
 ; STAR_GONE: a star was caught; on levels 20 and 21 that flips the controls (stars that fall past do not count)
