@@ -1049,7 +1049,15 @@ WT2:    CALL    WAITVB
         CALL    READ_FIRE
         OR      A
         JR      NZ,WT_FIRE
-        CALL    MENU_DIR
+        LD      A,3
+        CALL    SNSMAT                  ; "D"
+        DI
+        BIT     1,A
+        JR      NZ,WT4
+        CALL    MODEL_SHOW
+        LD      A,3
+        RET
+WT4:    CALL    MENU_DIR
         JR      Z,WT_IDLE
         LD      A,(SEL)
         XOR     1

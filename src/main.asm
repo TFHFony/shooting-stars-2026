@@ -119,7 +119,9 @@ TITLE:
         LD      A,(SONGON)
         OR      A
         CALL    Z,SONG_START            ; after a demo the tune just keeps playing
-        CALL    WAIT_FIRE_T             ; 0 = START, 2 = PASSWORD, 1 = 30 s idle
+        CALL    WAIT_FIRE_T             ; 0 = START, 2 = PASSWORD, 1 = 30 s idle, 3 = back from the picture
+        CP      3
+        JP      Z,TITLE
         OR      A
         JR      Z,TSTART
         CP      2
@@ -574,6 +576,7 @@ SETP2:
         INCLUDE "hs.asm"
         INCLUDE "hsmod.asm"
         INCLUDE "hsbonus.asm"
+        INCLUDE "model.asm"
 
 TXT_TITLE: DB   "SHOOTING STARS",0
 TXT_SUB:   DB   "(C) FONY 2026",0
