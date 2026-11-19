@@ -10,17 +10,17 @@ HS_INIT:
         LD      A,$FF
         LD      (HSPOS),A
         RET
-HS_DEF: DB      "TFH",10000 & 255,10000 >> 8
-        DB      "JOM",7500 & 255,7500 >> 8
-        DB      "M83",5000 & 255,5000 >> 8
-        DB      "GPS",2500 & 255,2500 >> 8
-        DB      "BBS",1250 & 255,1250 >> 8
+HS_DEF: DB      "TFH",5000 & 255,5000 >> 8
+        DB      "JOM",2500 & 255,2500 >> 8
+        DB      "M83",1250 & 255,1250 >> 8
+        DB      "GPS",1000 & 255,1000 >> 8
+        DB      "BBS",500 & 255,500 >> 8
 
-; NEWGAME: score 0, 3 lives
+; NEWGAME: score 0, 5 lives
 NEWGAME:
         LD      HL,0
         LD      (SCORE),HL
-        LD      A,3
+        LD      A,5
         LD      (LIVES),A
         RET
 
@@ -136,3 +136,4 @@ HM_BT:  DB      54,2,2
 HM_T1:  DB      "TIME BONUS",0
 HM_T2:  DB      "SECONDS LEFT",0
 HM_T4:  DB      "SCORE",0
+HM_LIFE:  DB      "+1 LIFE",0

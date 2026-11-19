@@ -36,5 +36,26 @@ HB1:    LD      A,(BSEC)
         LD      BC,4
         CALL    WAIT_FRAMES
         JR      HB1
-HB9:    LD      BC,90
+HB9:    ; every 5th level (5, 10, 15, 20) an extra life, unless there are 9 already
+        LD      A,(LEVEL)
+        INC     A
+HB10:   SUB     5
+        JR      Z,HB11
+        JR      NC,HB10
+        JR      HB12
+HB11:   LD      A,(LIVES)
+        CP      9
+        JR      NC,HB12
+        INC     A
+        LD      (LIVES),A
+        LD      HL,HM_LIFE
+        LD      B,170
+        LD      C,2
+        LD      A,2
+        CALL    HM_LINE
+        LD      A,SFX_LONG
+        CALL    SFX_PLAY
+        LD      BC,60
+        CALL    WAIT_FRAMES
+HB12:   LD      BC,90
         JP      WAIT_FRAMES

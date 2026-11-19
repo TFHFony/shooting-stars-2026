@@ -3,7 +3,7 @@
 ; note = frames, periodLo, periodHi, volume, noise(0=none); list ends with 0
 ; ============================================================
 SFX_TABLE:
-        DW      SFXD_CATCH,SFXD_BAD,SFXD_KICK,SFXD_WIN,SFXD_LOSE,SFXD_TICK,SFXD_OVER,SFXD_BOMB,SFXD_BIP
+        DW      SFXD_CATCH,SFXD_BAD,SFXD_KICK,SFXD_WIN,SFXD_LOSE,SFXD_TICK,SFXD_OVER,SFXD_BOMB,SFXD_BIP,SFXD_LONG
 
 SFXD_CATCH:                     ; bright "pling" with a decaying tail
         DB      2,$34,0,15,0
@@ -50,6 +50,9 @@ SFXD_TICK:
         DB      0
 SFXD_BIP:                       ; one short beep per second of the time bonus
         DB      2,$28,0,13,0
+        DB      0
+SFXD_LONG:                      ; extra life: one long beep
+        DB      45,$20,0,13,0
         DB      0
 SFXD_OVER:
         DB      12,$80,0,14,0

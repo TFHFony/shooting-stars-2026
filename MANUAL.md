@@ -59,7 +59,7 @@ During the game you see at the top:
 
 - **TIME**: the remaining time in seconds. In the last 5 seconds the number turns red and you hear a tick.
 - **STARS**: how many stars you have caught out of the number you need (for example 03/10).
-- **LIVES**: how many lives you have left. You start with 3.
+- **LIVES**: how many lives you have left. You start with 5, and you get an extra life after levels 5, 10, 15 and 20 (never more than 9).
 
 ![Gameplay](docs/gameplay.png)
 
@@ -76,7 +76,7 @@ If time runs out you lose a life and try the same level again. If you lose all y
 
 Every level has its own secret password of **8 capital letters**. When it is **game over**, the game over page shows the password of the level you were playing.
 Write it down. Next time, choose **PASSWORD** on the title screen, type the 8 letters on the keyboard (small letters are turned into capitals automatically)
-and press **Enter**. Backspace deletes a letter and **Esc** goes back to the title screen. A wrong password is refused; a correct one starts that level with 3 lives.
+and press **Enter**. Backspace deletes a letter and **Esc** goes back to the title screen. A wrong password is refused; a correct one starts that level with 5 lives.
 
 ![Game over with a password (blurred here)](docs/gameover.png)
 
