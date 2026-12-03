@@ -8,6 +8,7 @@ stars of the wrong colour, colour changers and ice.
 
 - [The story of the game, with both versions playable](https://www.arnauddeklerk.com/blog/ShootingStars.html) (blog on arnauddeklerk.com)
 - [Play Shooting Stars 2026 on file-hunter.com](https://www.file-hunter.com/Homebrew/?id=shootingstars2026)
+- [Video: the whole game played to the end](https://www.youtube.com/watch?v=_Eh8K8l0-Hc) (YouTube; played by a computer bot in openMSX)
 
 **Current version: v1.01**
 
