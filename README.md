@@ -4,6 +4,11 @@ An MSX2 game by **FONY**: catch the falling stars with your spacecraft. 21 level
 (so many stars in so many seconds), getting harder all the time: waving and zigzagging stars, bombs,
 stars of the wrong colour, colour changers and ice.
 
+## Links
+
+- [The story of the game, with both versions playable](https://www.arnauddeklerk.com/blog/ShootingStars.html) (blog on arnauddeklerk.com)
+- [Play Shooting Stars 2026 on file-hunter.com](https://www.file-hunter.com/Homebrew/?id=shootingstars2026)
+
 **Current version: v1.01**
 
 Changes in v1.01:
