@@ -4,6 +4,14 @@ An MSX2 game by **FONY**: catch the falling stars with your spacecraft. 21 level
 (so many stars in so many seconds), getting harder all the time: waving and zigzagging stars, bombs,
 stars of the wrong colour, colour changers and ice.
 
+**Current version: v1.01**
+
+Changes in v1.01:
+
+- Fixed: the FONY intro and the title screen could appear mirrored when the machine's RAM did not start out empty.
+- Fixed: on the win screen the pile of stars could show wrong colours during the first seconds.
+- Level 13 is now 45 stars in 45 seconds (was 48 in 38).
+
 ![Gameplay](docs/gameplay.png)
 
 - **Playing:** see the [manual](MANUAL.md).

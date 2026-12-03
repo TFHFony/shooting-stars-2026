@@ -97,7 +97,7 @@ LEVELS:
         DB 0,3,0,0
         DW LT11A,LT11B
         ; level 13
-        DB 192,6,48,38
+        DB 192,6,45,45
         DW 512
         DB 1,2
         DW 256

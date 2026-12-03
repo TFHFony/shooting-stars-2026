@@ -72,7 +72,7 @@ IN1:    LD      (HZLIM),A
         LD      (REVF),A
         LD      (ATT),A
         LD      (SONGON),A
-        XOR     A
+        LD      (UP_MIR),A              ; the intro loads pictures before any level has set this
         LD      (QSPR),A
         CALL    HOOK_INSTALL            ; the tune is played from the BIOS interrupt hooks
         CALL    HS_INIT
@@ -240,12 +240,15 @@ VICTORY:
         LD      (VICFR),A
         LD      HL,0
         LD      (WAITC),HL
-        CALL    DISP_ON
         CALL    SONG_START_WIN
+        EI                              ; drop a frame interrupt left over from loading: the first WAITVB must wait
+        NOP                             ; for a real vertical blank
+        DI
 VIC_LOOP:
         CALL    WAITVB
         CALL    SOUND_UPDATE
         CALL    SETPAL_VICTORY          ; upper palette, written during the vertical blank
+        CALL    DISP_ON                 ; first frame: the screen comes on here, so both palettes are right at once
         LD      B,VIC_SPLIT
         LD      C,19
         CALL    VDPW                    ; line compare for the colour split
@@ -263,6 +266,9 @@ VIC_POLL:
         LD      A,$8F
         OUT     ($99),A                 ; back to status register 0
         CALL    VIC_LOWPAL              ; lower palette, entries 1..15 (entry 0 is the same in both)
+        EI                              ; take a frame interrupt that came in during the poll NOW: left pending, it would
+        NOP                             ; end the next WAITVB at once and the upper palette would be written below the
+        DI                              ; split, so the loop stayed a frame out of step (star pile in the sky colours)
         LD      HL,(WAITC)
         INC     HL
         LD      (WAITC),HL
